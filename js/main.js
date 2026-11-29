@@ -2,8 +2,9 @@
 /* Punto de entrada: rutas de la app y arranque. */
 
 const App = {
-  routes: { home: renderHome, library: renderLibrary, translate: renderTranslate, add: renderAdd, practice: renderPractice, settings: renderSettings },
+  routes: { home: renderHome, library: renderLibrary, reading: renderReading, vocab: renderVocab, translate: renderTranslate, add: renderAdd, practice: renderPractice, settings: renderSettings },
   render() {
+    Speech.stop();   // al cambiar de pantalla se corta el audio
     let [route, sub] = (location.hash || '#home').slice(1).split('/');
     if (!App.routes[route]) route = 'home';
     const sidebar = $('#sidebar');

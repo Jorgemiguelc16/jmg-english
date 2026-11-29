@@ -47,6 +47,7 @@ function renderLibrary(sub) {
   let filterHtml = '';
   if (col.id === 'conv') filterHtml = `<select class="select" id="lib-filter"><option value="">Todos los temas</option>${TOPICS.map((t) => `<option value="${t.id}"${libState.filter === t.id ? ' selected' : ''}>${esc(t.name)}</option>`).join('')}</select>`;
   else if (col.id === 'words') filterHtml = `<select class="select" id="lib-filter"><option value="">Todas las categorías</option>${uniqueBy(WORDS, (w) => w.cat).map((w) => `<option${libState.filter === w.cat ? ' selected' : ''}>${esc(w.cat)}</option>`).join('')}</select>`;
+  else if (col.bySituation) filterHtml = `<select class="select" id="lib-filter"><option value="">Todas las situaciones</option>${SITUATIONS.map((s) => `<option${libState.filter === s.cat ? ' selected' : ''}>${esc(s.cat)}</option>`).join('')}</select>`;
   else if (col.id === 'mine') filterHtml = `<a class="btn primary" href="#add">${icon('plus', 'sm')} Agregar frase</a>`;
   else filterHtml = '<span></span>';
 
@@ -65,7 +66,7 @@ function renderLibrary(sub) {
   const draw = () => {
     const q = libState.q.trim().toLowerCase();
     const rows = col.items.filter((p) => {
-      if (libState.filter && (col.id === 'conv' ? p.topic !== libState.filter : col.id === 'words' ? p.cat !== libState.filter : false)) return false;
+      if (libState.filter && (col.id === 'conv' ? p.topic !== libState.filter : (col.id === 'words' || col.bySituation) ? p.cat !== libState.filter : false)) return false;
       if (!q) return true;
       return [p.en, p.es, p.src, p.word, p.wordEs].some((x) => x && x.toLowerCase().includes(q));
     });

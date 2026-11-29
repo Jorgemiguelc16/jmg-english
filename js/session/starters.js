@@ -9,20 +9,28 @@ function registerCustom() {
   });
 }
 
+/* Siguiente frase de una colección, opcionalmente solo de una situación (Intermedio / Avanzado) */
+function nextInSituation(colId, situation, skip = []) {
+  const col = COLLECTION_BY_ID[colId];
+  return (col && col.items.find((p) => (!situation || p.cat === situation) && !Store.state.cards[p.id] && !skip.includes(p.id))) || null;
+}
+
 function nextToMemorize(colId, skip = []) {
   const col = COLLECTION_BY_ID[colId];
   return (col && col.items.find((p) => !Store.state.cards[p.id] && !skip.includes(p.id))) || null;
 }
 
 function memoItem(p) { return { type: 'memorize', phrase: p, key: 'memorize:' + p.id }; }
-function startMemorize(p) {
+
+/* pickNext elige la siguiente (por ejemplo, otra palabra del mismo tema). Por defecto, de la misma colección. */
+function startMemorize(p, pickNext = (skip) => nextToMemorize(p.col, skip)) {
   Session.start([memoItem(p)], 'Memorizar', {
-    onKnown: () => { const n = nextToMemorize(p.col); return n ? memoItem(n) : null; },
+    onKnown: () => { const n = pickNext([p.id]); return n ? memoItem(n) : null; },
     again: {
-      label: 'Memorizar otra frase',
+      label: p.word ? 'Memorizar otra palabra' : 'Memorizar otra frase',
       run: () => {
-        const n = nextToMemorize(p.col) || nextToMemorize(Store.state.memoCol);
-        if (n) startMemorize(n); else toast('Ya memorizaste todas las frases de esta colección');
+        const n = pickNext([p.id]) || nextToMemorize(Store.state.memoCol);
+        if (n) startMemorize(n, pickNext); else toast('Ya memorizaste todo lo de aquí');
       },
     },
   });

@@ -13,6 +13,7 @@
 function soundFor(p) { return p.col === 'british' || Speech.accent() !== 'uk' ? (p.sound || '') : ''; }
 
 function sourceBadge(p) {
+  if (p.level) return `<span class="badge accent">${icon(p.col === 'advanced' ? 'award' : 'trending', 'sm')} ${p.level} · ${esc(p.cat)}</span>`;
   if (p.col === 'british') return `<span class="badge accent">${icon('globe', 'sm')} Inglés británico</span>`;
   if (p.col === 'movies') return `<span class="badge accent">${icon('film', 'sm')} ${esc(p.kind || 'Película')} · ${esc(p.src)}</span>`;
   if (p.col === 'words') return `<span class="badge accent">${icon('type', 'sm')} Palabra · ${esc(p.word)}</span>`;
@@ -20,15 +21,31 @@ function sourceBadge(p) {
   return `<span class="badge">${icon('messages', 'sm')} ${esc(topicName(p))}</span>`;
 }
 
+// Significados que la app aprendió del traductor mientras la usas (no están en el glosario)
+const learnedMeanings = {};
+
 function gloss(w) {
   const k = w.toLowerCase().replace(/[’‘]/g, "'");
-  return GLOSSARY[k] || GLOSSARY[k.replace(/'s$/, '')] || '';
+  return GLOSSARY[k] || GLOSSARY[k.replace(/'s$/, '')] || learnedMeanings[k] || '';
+}
+
+/* Busca con el traductor las palabras del desglose que no tienen significado y las completa. */
+async function fillMissingMeanings(root, chunks) {
+  const missing = uniqueBy(chunks.filter((c) => !c.es).map((c) => c.en), (w) => w.toLowerCase());
+  if (!missing.length) return;
+  const found = await TranslateService.wordMeanings(missing);
+  Object.assign(learnedMeanings, found);
+  chunks.forEach((c, i) => {
+    const meaning = !c.es && found[c.en.toLowerCase()];
+    const el = meaning && $(`[data-chunk="${i}"] .c-es`, root);
+    if (el) el.textContent = meaning;
+  });
 }
 
 function chunksFor(p) {
   if (p.chunks && p.chunks.length) return p.chunks.map(([en, es]) => ({ en, es }));
   return p.en.split(/\s+/)
-    .map((w) => w.replace(/^[¿¡"(]+/, '').replace(/[.,!?…")]+$/, ''))
+    .map((w) => w.replace(/^[¿¡"(]+/, '').replace(/[.,!?…"):;]+$/, ''))
     .filter(Boolean)
     .map((w) => ({ en: w, es: gloss(w) || (/^[A-Z]/.test(w) ? '(nombre)' : '') }));
 }
@@ -42,6 +59,7 @@ function breakdownHtml(p) {
 }
 function wireChunks(root, p) {
   const cs = chunksFor(p);
+  fillMissingMeanings(root, cs);
   $$('[data-chunk]', root).forEach((b) => {
     b.onclick = () => {
       $$('[data-chunk]', root).forEach((x) => x.classList.remove('playing'));

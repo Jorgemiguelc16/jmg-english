@@ -39,8 +39,10 @@ const Store = (() => {
       days: {},     // 'YYYY-MM-DD' -> { sec, ex, xp }
       cards: {},    // phraseId -> { iv, ef, due, reps, lapses, added, last }
       dialogs: {},  // dialogId -> { best, date }
+      reads: {},    // lecturaId -> { count, last }
       custom: [],   // frases propias: { id, en, es, src, chunks }
-      memoCol: 'movies',
+      memoCol: 'intermediate',
+      memoSit: '',  // situación elegida en Intermedio / Avanzado
       totalReps: 0,
       settings: { voice: '', rate: 0.95, autoplay: true, sounds: true, accent: 'us' },
     };
@@ -54,6 +56,7 @@ const Store = (() => {
     s.days = s.days || {};
     s.cards = s.cards || {};
     s.dialogs = s.dialogs || {};
+    s.reads = s.reads || {};
     s.custom = Array.isArray(s.custom) ? s.custom : [];
     return s;
   }
@@ -249,6 +252,16 @@ const Store = (() => {
     save();
   }
 
+  /* Una lectura completa (escuchada o leída hasta el final). Devuelve cuántas veces la leíste. */
+  function markRead(id) {
+    const r = state.reads[id] || { count: 0, last: null };
+    r.count += 1;
+    r.last = today();
+    state.reads[id] = r;
+    save();
+    return r.count;
+  }
+
   /* ---------- Respaldo ---------- */
   function exportData() { return JSON.stringify(state, null, 2); }
   function importData(json) {
@@ -264,7 +277,7 @@ const Store = (() => {
     save, today, addDays, addReps, addCustom, removeCustom,
     todayRec, dayCounted, streakView, recordExercise, finishSession,
     learn, rate, practice, status, dueIds, learnedIds, markKnown, dueSceneIds, learnedSceneIds, weakIds,
-    levelInfo, currentTopic, dialogDone,
+    levelInfo, currentTopic, dialogDone, markRead,
     exportData, importData, reset,
   };
 })();

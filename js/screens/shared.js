@@ -3,13 +3,15 @@
 
 const learnedIn = (col) => col.items.filter((p) => Store.state.cards[p.id]).length;
 
+// short = nombre corto para la barra inferior del celular
 const NAV = [
-  { id: 'home', icon: 'home', label: 'Inicio' },
-  { id: 'library', icon: 'book', label: 'Biblioteca' },
-  { id: 'translate', icon: 'languages', label: 'Traducir' },
-  { id: 'add', icon: 'plus', label: 'Agregar' },
-  { id: 'practice', icon: 'target', label: 'Práctica' },
-  { id: 'settings', icon: 'sliders', label: 'Ajustes' },
+  { id: 'home', icon: 'home', label: 'Inicio', short: 'Inicio' },
+  { id: 'reading', icon: 'bookOpen', label: 'Lectura', short: 'Leer' },
+  { id: 'vocab', icon: 'layers', label: 'Vocabulario', short: 'Palabras' },
+  { id: 'library', icon: 'book', label: 'Biblioteca', short: 'Frases' },
+  { id: 'translate', icon: 'languages', label: 'Traducir', short: 'Traducir' },
+  { id: 'practice', icon: 'target', label: 'Práctica', short: 'Práctica' },
+  { id: 'settings', icon: 'sliders', label: 'Ajustes', short: 'Ajustes' },
 ];
 
 function fmtMinutes(sec) { const m = Math.round(sec / 60); return m < 1 && sec > 0 ? '<1' : String(m); }
@@ -50,7 +52,7 @@ function statusInfo(p) {
 }
 
 function renderSidebar(route) {
-  $('#nav').innerHTML = NAV.map((n) => `<a class="nav-item${n.id === route ? ' active' : ''}" href="#${n.id}">${icon(n.icon)}<span>${n.label}</span></a>`).join('');
+  $('#nav').innerHTML = NAV.map((n) => `<a class="nav-item${n.id === route ? ' active' : ''}" href="#${n.id}">${icon(n.icon)}<span class="nav-long">${n.label}</span><span class="nav-short">${n.short}</span></a>`).join('');
   const sv = Store.streakView();
   const lv = Store.levelInfo();
   $('#side-foot').innerHTML = `

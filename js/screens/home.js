@@ -47,10 +47,16 @@ function renderHome() {
   })() : `<div class="empty">${icon('award', 'xl')}<b>¡Aprendiste todas las conversaciones${grp ? ' de este tema' : ''}!</b><span>Sigue repasándolas de memoria para que no se te olviden.</span></div>`;
 
   // Frase suelta siguiente
-  const colId = COLLECTION_BY_ID[st.memoCol] ? st.memoCol : 'movies';
-  let next = nextToMemorize(colId, homeSkip);
-  if (!next && homeSkip.length) { homeSkip = []; next = nextToMemorize(colId); }
+  const colId = COLLECTION_BY_ID[st.memoCol] ? st.memoCol : 'intermediate';
   const col = COLLECTION_BY_ID[colId];
+  const situation = col.bySituation && SITUATIONS.some((s) => s.cat === st.memoSit) ? st.memoSit : '';
+  let next = nextInSituation(colId, situation, homeSkip);
+  if (!next && homeSkip.length) { homeSkip = []; next = nextInSituation(colId, situation); }
+  const situationPicker = col.bySituation ? `
+      <label class="sit-picker"><span>Situación</span><select class="select" id="memo-sit">
+        <option value="">Todas las situaciones</option>
+        ${SITUATIONS.map((s) => { const all = col.items.filter((p) => p.cat === s.cat); return `<option value="${esc(s.cat)}"${s.cat === situation ? ' selected' : ''}>${esc(s.cat)} (${all.filter((p) => st.cards[p.id]).length}/${all.length})</option>`; }).join('')}
+      </select></label>` : '';
   let memoBody;
   if (next) {
     memoBody = `
@@ -126,12 +132,15 @@ function renderHome() {
       ${sceneBody}
     </section>
 
+    ${dailyWordsCard()}
+
     <section class="card memo-card secondary">
       <div class="memo-head">
         <span class="step-num">3</span>
-        <div class="grow"><h2>Frases sueltas <span class="opt">Opcional</span></h2><p class="muted">Películas, palabras cotidianas y tus propias frases.</p></div>
+        <div class="grow"><h2>Frases del día a día</h2><p class="muted">Intermedio y avanzado por situación, además de películas, palabras, preguntas y tus propias frases.</p></div>
       </div>
       <div class="col-chips">${COLLECTIONS.map((c) => `<button class="chip-btn${c.id === colId ? ' on' : ''}" data-col="${c.id}" type="button">${icon(c.icon, 'sm')}<span>${c.short}</span><span class="count">${learnedIn(c)}/${c.items.length}</span></button>`).join('')}</div>
+      ${situationPicker}
       ${memoBody}
     </section>
 
@@ -161,9 +170,11 @@ function renderHome() {
     <section class="card note">${icon('bulb')}<div><b>Consejo del día</b><p>${esc(tip)}</p></div></section>`;
 
   wireAccent(renderHome);
+  wireDailyWords(renderHome);
   $('#go-recall').onclick = startRecallDue;
   $$('[data-grp]').forEach((b) => { b.onclick = () => { st.sceneGroup = b.dataset.grp; Store.save(); sceneSkip = []; renderHome(); }; });
   $$('[data-col]').forEach((b) => { b.onclick = () => { st.memoCol = b.dataset.col; Store.save(); homeSkip = []; renderHome(); }; });
+  if ($('#memo-sit')) $('#memo-sit').onchange = (e) => { st.memoSit = e.target.value; Store.save(); homeSkip = []; renderHome(); };
   if (scene) {
     wireScenePreview(scene);
     $('#go-scene').onclick = () => startScene(scene);
@@ -171,7 +182,7 @@ function renderHome() {
     $('#sc-skip').onclick = () => { sceneSkip.push(scene.id); renderHome(); };
   }
   if (next) {
-    $('#go-memo').onclick = () => startMemorize(next);
+    $('#go-memo').onclick = () => startMemorize(next, (skip) => nextInSituation(colId, situation, skip));
     $('#np-play').onclick = () => Speech.say(next.en, sayOpts(next));
     $('#np-known').onclick = () => { Store.markKnown(next.id); toast('Marcada como conocida'); renderHome(); };
     $('#np-skip').onclick = () => { homeSkip.push(next.id); renderHome(); };

@@ -40,6 +40,14 @@ Cada día, en **Inicio**:
    4. **Cambia de papel**: ahora haces el otro personaje.
 3. **Frases sueltas** (opcional): películas, palabras cotidianas y tus propias frases.
 
+**Frases del día a día (Intermedio y Avanzado):** 164 frases intermedias y 160 avanzadas que se usan todos los días, en 16 situaciones: alegría, tristeza, enojo, estrés, sorpresa, miedo y nervios, disculpas, agradecer, animar, con amigos, planes, opinar y discutir, quejarse, trabajo, cariño y relaciones, e indiferencia y dudas. En Inicio eliges la colección y la situación. Los modismos explican qué significan de verdad.
+
+**Lectura:** 12 textos cortos para leer mientras los escuchas. Se resalta la oración que suena, tocas cualquier palabra para ver qué significa y puedes guardar oraciones para memorizarlas. Léelos varias veces: escuchando, con traducción y en voz alta. Cada lectura completa cuenta para tu racha.
+
+**Vocabulario:** 329 palabras en 18 temas (casa, comida, cuerpo y salud, ropa, ciudad, viajes, trabajo, dinero, emociones...), cada una con cómo suena y un ejemplo. **Palabras de hoy**: 5 palabras nuevas cada día, en Inicio y en Vocabulario.
+
+**Preguntas, respuestas y emergencias:** en Frases sueltas y en la Biblioteca hay tres colecciones nuevas: **Preguntas** (cada tipo de pregunta y cómo se responde), **Respuestas** (formas naturales de contestar) y **Emergencias**. También hay 8 conversaciones de emergencia: llamar al 911, farmacia, robo, perderse, urgencias, pasaporte, desmayo y fuga de gas.
+
 **Inglés británico:** arriba en Inicio (o en Ajustes) eliges el acento, **Americano** o **Británico**. Cambia las voces y lo que entiende el micrófono. Las conversaciones y frases de la colección **Británico** siempre suenan británicas, aunque tengas elegido el acento americano. Las voces dependen del navegador: Edge tiene las mejores.
 
 **Traducir:** en el menú, escribe lo que quieres decir en español y la app te dice cómo se dice en inglés. Puedes escucharlo, ver el significado de cada palabra y guardarlo para memorizarlo. Con internet, tu frase se envía a un servicio de traducción (Google Translate o MyMemory), así que evita escribir datos privados. Sin internet usa el traductor de tu navegador, dentro de tu computadora.
@@ -72,11 +80,11 @@ Lo más fácil es usar **Traducir** o **Agregar** dentro de la app. Si prefieres
 |---|---|
 | `index.html` | Página principal. Carga los archivos en orden |
 | `css/` | Diseño, un archivo por parte de la app. `responsive.css` va siempre al final |
-| `js/data/` | **Contenido**: temas, diálogos, consejos, películas, palabras, británico, glosario y conversaciones |
+| `js/data/` | **Contenido**: temas, diálogos, consejos, películas, palabras, vocabulario por temas, preguntas/respuestas/emergencias (`phrasebook.js`), lecturas, británico, glosario y conversaciones |
 | `js/core/` | Base: utilidades, íconos, progreso (`store.js`), comparar respuestas (`text.js`), voz y micrófono (`speech.js`) y traductor con y sin internet (`translator.js`) |
 | `js/exercises/` | Ejercicios: práctica (`practice.js`), memorizar (`memorize.js`) y conversaciones (`scene.js`) |
 | `js/session/` | Sesiones: planes por tiempo (`plans.js`), pantalla de ejercicios (`session.js`) e inicio de cada tipo (`starters.js`) |
-| `js/screens/` | Una pantalla por archivo: inicio, biblioteca, traducir, agregar, práctica, ajustes y bienvenida |
+| `js/screens/` | Una pantalla por archivo: inicio, lectura, vocabulario, biblioteca, traducir, agregar, práctica, ajustes y bienvenida |
 | `js/main.js` | Arranque, rutas y aviso de sin internet |
 | `sw.js` | Guarda una copia de la app para abrirla sin internet |
 | `server.js` + `.bat` | Solo para usarla en local |

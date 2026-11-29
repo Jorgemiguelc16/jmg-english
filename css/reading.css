@@ -1,0 +1,43 @@
+/* ============ Lectura y vocabulario ============ */
+.nav-short { display: none; }
+.back-link { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); text-decoration: none; font-size: .88rem; font-weight: 500; margin-bottom: 14px; }
+.back-link:hover { color: var(--text); }
+
+/* Lista de lecturas y temas */
+.reading-grid, .vocab-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; margin-top: 16px; }
+.reading-card, .vocab-topic { display: flex; align-items: center; gap: 14px; padding: 16px; text-decoration: none; color: var(--text); transition: border-color .15s, box-shadow .15s; }
+.reading-card:hover, .vocab-topic:hover { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.reading-card .grow, .vocab-topic .grow { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.vocab-topic .bar { display: block; margin-top: 6px; }
+.vocab-topic .bar > span { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
+
+/* Lector */
+.reader-controls { margin-bottom: 14px; }
+.reading-text { padding: 26px 30px; font-size: 1.15rem; line-height: 1.85; max-width: 760px; }
+.reading-text .para { margin-bottom: 14px; }
+.reading-text .para:last-child { margin-bottom: 0; }
+.reading-text .para-es { color: var(--muted); font-size: .95rem; line-height: 1.6; margin: -8px 0 18px; padding-left: 12px; border-left: 3px solid var(--border); }
+.reading-text .sent { border-radius: 6px; transition: background .2s; }
+.reading-text .sent.reading-now { background: var(--accent-soft); box-shadow: 0 0 0 3px var(--accent-soft); }
+.reading-text .w { cursor: pointer; border-radius: 4px; }
+.reading-text .w:hover { background: var(--surface-3); }
+.word-panel { position: sticky; bottom: 16px; max-width: 760px; margin-top: 14px; padding: 16px 18px; box-shadow: var(--shadow); z-index: 5; }
+.word-panel .wp-close { position: absolute; top: 10px; right: 10px; }
+.wp-word { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding-right: 36px; }
+.wp-word b { font-size: 1.3rem; }
+.wp-word span { color: var(--accent-ink); font-weight: 600; }
+.wp-sent { display: flex; gap: 10px; align-items: flex-start; margin: 12px 0; font-size: .95rem; }
+.reader-foot { max-width: 760px; margin-top: 18px; display: flex; flex-direction: column; gap: 10px; }
+
+/* Palabras */
+.daily-words { margin-bottom: 16px; }
+.daily-words h2 { display: flex; align-items: center; gap: 8px; }
+.word-row .w-sound { color: var(--muted); font-weight: 400; font-size: .85rem; }
+.word-row .w-es { color: var(--accent-ink); font-weight: 600; font-size: .9rem; }
+.word-row .w-ex { color: var(--text-2); font-size: .86rem; margin-top: 2px; }
+.word-row .w-ex span { color: var(--muted); }
+.word-row.playing { background: var(--accent-soft); }
+
+/* Elegir situación en Intermedio / Avanzado */
+.sit-picker { display: flex; align-items: center; gap: 10px; margin: -6px 0 16px; font-size: .88rem; color: var(--muted); }
+.sit-picker .select { max-width: 340px; }
