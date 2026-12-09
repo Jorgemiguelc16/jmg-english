@@ -102,6 +102,7 @@ const isBlocked = (err) => ['not-allowed', 'service-not-allowed', 'audio-capture
 /* ===================== Memorizar (método completo) ===================== */
 Ex.memorize = {
   render(item, ctx) {
+    if (item.mode === 'choose') { chooseDrill(item, ctx); return; }
     const p = item.phrase;
     const mode = item.mode || 'speak';
     const STAGES = mode === 'write' ? [
@@ -350,6 +351,7 @@ Ex.memorize = {
 /* ===================== Repaso de memoria ===================== */
 Ex.recall = {
   render(item, ctx) {
+    if (item.mode === 'choose') { chooseRecall(item, ctx); return; }
     const p = item.phrase;
     const write = item.mode === 'write';
     let revealed = false;

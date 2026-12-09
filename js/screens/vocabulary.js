@@ -100,11 +100,12 @@ function renderVocabTopic(index) {
   $('#app').innerHTML = `
     <a class="back-link" href="#vocab">${icon('arrowLeft', 'sm')} Vocabulario</a>
     ${pageHead(esc(topic.cat), `${words.length} palabras · ${plural(learned, 'aprendida', 'aprendidas')}. Escúchalas varias veces y memoriza las que quieras.`, '',
-      `<div class="row-btns"><button class="btn secondary" id="topic-listen" type="button">${icon('volume', 'sm')} Escuchar todas</button>${next ? `<button class="btn primary" id="topic-next" type="button">${icon('mic', 'sm')} Aprender la siguiente</button>` : ''}</div>`)}
+      `<div class="row-btns"><button class="btn secondary" id="topic-listen" type="button">${icon('volume', 'sm')} Escuchar todas</button><button class="btn secondary" id="topic-match" type="button">${icon('grid', 'sm')} Relacionar</button>${next ? `<button class="btn primary" id="topic-next" type="button">${icon('mic', 'sm')} Aprender la siguiente</button>` : ''}</div>`)}
     <div class="card rows" id="topic-words">${words.map((w) => wordRow(w)).join('')}</div>`;
   const pickNext = nextWordIn(topic.cat);
   wireWordRows($('#topic-words'), { pickNext, rerender: () => renderVocabTopic(index) });
   $('#topic-listen').onclick = (e) => listenToWords(words, e.currentTarget);
+  $('#topic-match').onclick = () => startMatch(words, `Relacionar · ${topic.cat}`);
   if (next) $('#topic-next').onclick = () => startMemorize(next, pickNext);
 }
 
@@ -115,6 +116,7 @@ function renderVocab(sub) {
   $('#app').innerHTML = `
     ${pageHead('Vocabulario', `${total} palabras en ${VOCAB_TOPICS.length} temas · ${plural(learned, 'aprendida', 'aprendidas')}. Cada palabra trae cómo suena y un ejemplo.`)}
     ${dailyWordsCard()}
+    ${savedWordsCard()}
     <div class="section-head"><div><h2>Temas</h2><p>Elige un tema, escucha todas sus palabras y aprende las que te sirvan.</p></div></div>
     <div class="vocab-grid">${VOCAB_TOPICS.map((t, i) => {
       const words = wordsIn(t.cat);
@@ -125,4 +127,5 @@ function renderVocab(sub) {
       </a>`;
     }).join('')}</div>`;
   wireDailyWords(() => renderVocab());
+  wireSavedWords(() => renderVocab());
 }

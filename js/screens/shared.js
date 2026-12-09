@@ -17,7 +17,7 @@ const NAV = [
 /* Interruptor general Hablar / Escribir */
 function studyModeSwitch() {
   const mode = studyMode();
-  return `<div class="mode-switch" role="group" aria-label="Modo de estudio">${[['speak', 'mic', 'Hablar'], ['write', 'pen', 'Escribir']]
+  return `<div class="mode-switch" role="group" aria-label="Modo de estudio">${[['speak', 'mic', 'Hablar'], ['write', 'pen', 'Escribir'], ['choose', 'grid', 'Elegir']]
     .map(([k, ic, label]) => `<button type="button" class="${mode === k ? 'on' : ''}" data-study-mode="${k}" aria-pressed="${mode === k}">${icon(ic, 'sm')}<span>${label}</span></button>`).join('')}</div>`;
 }
 function wireStudyMode() {
@@ -26,7 +26,7 @@ function wireStudyMode() {
       if (studyMode() === b.dataset.studyMode) return;
       Store.state.settings.studyMode = b.dataset.studyMode;
       Store.save();
-      toast(b.dataset.studyMode === 'write' ? 'Modo Escribir: practicarás escribiendo, sin micrófono' : 'Modo Hablar: practicarás en voz alta');
+      toast({ write: 'Modo Escribir: practicarás escribiendo, sin micrófono', choose: 'Modo Elegir: practicarás tocando opciones, sin escribir ni hablar', speak: 'Modo Hablar: practicarás en voz alta' }[b.dataset.studyMode], 4000);
       App.render();
     };
   });

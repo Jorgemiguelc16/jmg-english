@@ -10,7 +10,8 @@ const LESSON_TYPES = {
 };
 
 /* Hablar o Escribir (interruptor general) */
-const studyMode = () => (Store.state.settings.studyMode === 'write' ? 'write' : 'speak');
+const STUDY_MODES = ['speak', 'write', 'choose'];
+const studyMode = () => (STUDY_MODES.includes(Store.state.settings.studyMode) ? Store.state.settings.studyMode : 'speak');
 
 function courseState() {
   const st = Store.state;

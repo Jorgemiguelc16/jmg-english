@@ -6,12 +6,13 @@ function renderPractice() {
   const learned = Store.learnedIds().length;
   const memory = [
     { id: 'due', icon: 'brain', title: 'Repaso de memoria', desc: due ? plural(due, 'frase pendiente', 'frases pendientes') : 'No hay repasos pendientes', disabled: !due, run: startRecallDue },
-    { id: 'say', icon: 'mic', title: 'Repetir de memoria', desc: studyMode() === 'write' ? 'Disponible en modo Hablar' : learned ? '10 frases memorizadas al azar, en voz alta' : 'Primero memoriza alguna frase', disabled: !learned || studyMode() === 'write', run: () => startRecallFree('speak') },
+    { id: 'say', icon: 'mic', title: 'Repetir de memoria', desc: studyMode() !== 'speak' ? 'Disponible en modo Hablar' : learned ? '10 frases memorizadas al azar, en voz alta' : 'Primero memoriza alguna frase', disabled: !learned || studyMode() !== 'speak', run: () => startRecallFree('speak') },
+    { id: 'match', icon: 'grid', title: 'Relacionar columnas', desc: learned >= 4 ? 'Une 10 palabras o frases que ya aprendiste con su significado' : 'Une 10 palabras con su significado', run: () => startMatch(learned >= 4 ? Store.learnedIds().map((id) => PHRASE_BY_ID[id]) : WORDS, 'Relacionar columnas') },
     { id: 'write', icon: 'pen', title: 'Escritura de memoria', desc: learned ? 'Escribe en inglés frases que ya memorizaste' : 'Primero memoriza alguna frase', disabled: !learned, run: () => startRecallFree('write') },
   ];
   const skills = [
-    { id: 'listen', icon: 'headphones', title: 'Dictado', desc: 'Escucha y escribe lo que oyes' },
-    { id: 'speak', icon: 'mic', title: 'Pronunciación', desc: studyMode() === 'write' ? 'Disponible en modo Hablar' : 'El micrófono evalúa tu pronunciación', disabled: studyMode() === 'write' },
+    { id: 'listen', icon: 'headphones', title: 'Dictado', desc: studyMode() === 'choose' ? 'Disponible en modo Hablar o Escribir' : 'Escucha y escribe lo que oyes', disabled: studyMode() === 'choose' },
+    { id: 'speak', icon: 'mic', title: 'Pronunciación', desc: studyMode() !== 'speak' ? 'Disponible en modo Hablar' : 'El micrófono evalúa tu pronunciación', disabled: studyMode() !== 'speak' },
     { id: 'meaning', icon: 'ear', title: 'Comprensión auditiva', desc: 'Entiende frases solo escuchando' },
     { id: 'build', icon: 'grid', title: 'Ordenar frases', desc: 'Construye frases palabra por palabra' },
   ];

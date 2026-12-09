@@ -44,3 +44,10 @@ window.addEventListener('online', onConnectionChange);
 window.addEventListener('offline', onConnectionChange);
 Speech.ready.then(() => { if (!navigator.onLine && !Session.active) App.render(); });
 App.render();
+
+// Consejo de una sola vez: se puede tocar cualquier palabra en inglés
+if (Store.state.onboarded && !Store.state.tipWordTap) {
+  Store.state.tipWordTap = true;
+  Store.save();
+  setTimeout(() => toast('Consejo: toca cualquier palabra en inglés para ver qué significa y guardarla.', 6000), 1500);
+}

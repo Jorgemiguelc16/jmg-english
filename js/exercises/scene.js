@@ -53,14 +53,20 @@ Ex.scene = {
     const lines = sceneLines(d);
     const V = sceneVoices(d);
     const isNew = !Store.state.cards[d.id];
-    const STEPS = mode === 'write' ? ['Leer', 'Escribir'] : ['Escuchar', 'Repetir', 'Tu parte', 'Cambia de papel'];
+    const STEPS = mode === 'write' ? ['Leer', 'Escribir'] : mode === 'choose' ? ['Escuchar', 'Elegir'] : ['Escuchar', 'Repetir', 'Tu parte', 'Cambia de papel'];
     let step = review ? 2 : 0;
     let tok = 0;                 // invalida bucles de audio al cambiar de paso
     let totalReps = 0;
     const results = {};          // role -> { ok, total }
-    if (mode === 'write') results.B = { ok: 0, total: lines.filter((l) => l.sp === 'B').length };
+    if (mode !== 'speak') results.B = { ok: 0, total: lines.filter((l) => l.sp === 'B').length };
     const alive = (t) => t === tok && ctx.stage.isConnected;
     const playLine = (i, slow = false) => Speech.say(lines[i].en, { ...V[lines[i].sp], slow });
+    // Opciones para el modo Elegir: la línea correcta y otras de la conversación (o de otras)
+    const lineOptions = (l) => {
+      const others = uniqueBy(shuffle(lines.filter((x) => x !== l).map((x) => x.en).concat(shuffle(SCENES).slice(0, 3).flatMap((s) => sceneLines(s).map((x) => x.en)))), normKey)
+        .filter((x) => normKey(x) !== normKey(l.en));
+      return shuffle([l.en, ...others.slice(0, 2)]);
+    };
 
     function stepper() {
       if (review) return '';
@@ -84,7 +90,7 @@ Ex.scene = {
           <button class="audio-btn" id="sc-slow" type="button">${icon('gauge')}<span>Lento</span></button>
           <button class="audio-btn" id="sc-es" type="button">${icon('eye')}<span>Ocultar traducción</span></button>
         </div>
-        <p class="prompt">${mode === 'write' ? 'Lee el diálogo y su traducción. El audio es opcional; después practicarás escribiendo.' : 'Tus líneas están a la derecha. Toca cualquier línea para verla palabra por palabra.'}</p>
+        <p class="prompt">${mode === 'choose' ? 'Escucha y lee el diálogo. Después elegirás cada línea en inglés entre varias opciones.' : mode === 'write' ? 'Lee el diálogo y su traducción. El audio es opcional; después practicarás escribiendo.' : 'Tus líneas están a la derecha. Toca cualquier línea para verla palabra por palabra.'}</p>
         <div class="scene-chat show-es">
           ${lines.map((l, i) => bubbleHtml(d, l, i, { extra: `${l.note ? `<div class="t-note">${icon('bulb', 'sm')}<span>${esc(l.note)}</span></div>` : ''}<div class="t-words"></div>` })).join('')}
         </div>`;
@@ -120,7 +126,7 @@ Ex.scene = {
       if (mode !== 'write' && Store.state.settings.autoplay) setTimeout(() => playAll(false), 400);
       const buttons = [];
       if (isNew) buttons.push({ label: `${icon('check', 'sm')} Ya me la sé`, kind: 'ghost', primary: false, onClick: () => { tok++; Speech.stop(); Store.markKnown(d.id); toast('Conversación marcada como conocida'); ctx.done({ known: true }); } });
-      buttons.push({ label: `${mode === 'write' ? 'Empezar a escribir' : 'Empezar a repetir'} ${icon('arrow', 'sm')}`, primary: true, onClick: () => go(1) });
+      buttons.push({ label: `${mode === 'choose' ? 'Empezar a elegir' : mode === 'write' ? 'Empezar a escribir' : 'Empezar a repetir'} ${icon('arrow', 'sm')}`, primary: true, onClick: () => go(1) });
       ctx.foot({ buttons });
     }
 
@@ -128,7 +134,7 @@ Ex.scene = {
     let li = 0;
     function stepRepeat() {
       const l = lines[li];
-      if (mode === 'write') return writeLine(l);
+      if (mode !== 'speak') return writeLine(l);
       const need = l.sp === 'B' ? 3 : 1;
       let count = 0, busy = false, manual = !Speech.canListen;
       const prev = li > 0 ? bubbleHtml(d, lines[li - 1], li - 1, { es: false, cls: 'faded' }) : '';
@@ -213,22 +219,34 @@ Ex.scene = {
       const isLast = li === lines.length - 1;
       ctx.stage.innerHTML = `
         ${stepper()}${head()}
-        <p class="prompt">Línea <b>${li + 1}</b> de ${lines.length} · escribe la frase en inglés sin hablar.</p>
+        <p class="prompt">Línea <b>${li + 1}</b> de ${lines.length} · ${mode === 'choose' ? 'elige cómo se dice en inglés.' : 'escribe la frase en inglés sin hablar.'}</p>
         <div class="line-card ${l.sp === 'B' ? 'mine' : ''}">
           <div class="t-who">${esc(whoName(d, l.sp))}</div>
           <div class="phrase-es">${esc(l.es)}</div>
           ${l.note ? `<div class="callout">${icon('bulb')}<span>${esc(l.note)}</span></div>` : ''}
         </div>
-        <input class="dict-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Escribe la frase en inglés…">
+        ${mode === 'choose' ? '<div class="pick"></div>' : '<input class="dict-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Escribe la frase en inglés…">'}
         <div class="write-rep-result"></div>`;
-      const input = $('.dict-input', ctx.stage);
-      setTimeout(() => input.focus(), 50);
       const advance = (correct) => {
         if (l.sp === 'B' && correct) results.B.ok++;
         if (correct) totalReps++;
         if (isLast) finish();
         else { li++; tok++; stepRepeat(); }
       };
+      if (mode === 'choose') {
+        ctx.foot({ msg: '<span class="muted">Elige una opción · teclas 1–4</span>', buttons: [] });
+        choicePicker($('.pick', ctx.stage), lineOptions(l), l.en, (ok) => {
+          playLine(li);
+          ctx.foot({
+            state: ok ? 'ok' : 'bad',
+            msg: `${ok ? icon('check') : icon('x')}<span>${ok ? 'Respuesta correcta.' : 'Esa no era. Fíjate en la correcta.'}</span>`,
+            buttons: [{ label: isLast ? 'Terminar lección' : 'Siguiente línea', primary: true, onClick: () => advance(ok) }],
+          });
+        });
+        return;
+      }
+      const input = $('.dict-input', ctx.stage);
+      setTimeout(() => input.focus(), 50);
       const check = () => {
         if (input.disabled) return;
         const value = input.value.trim();
@@ -266,8 +284,8 @@ Ex.scene = {
         ${stepper()}
         ${review ? `${exLabel('brain', 'Repaso de conversación')}${head()}` : ''}
         <p class="prompt">${role === 'B'
-          ? `${esc(d.speakers.A)} ${mode === 'write' ? 'aparece en el diálogo' : 'habla'}. Cuando sea tu turno, verás tu línea en español: <b>${mode === 'write' ? 'escríbela' : 'dila'} en inglés de memoria</b>.`
-          : `Ahora eres <b>${esc(d.speakers.A)}</b>. ${mode === 'write' ? 'Escribe' : 'Di'} sus líneas de memoria; la app hace tu papel.`}</p>
+          ? `${esc(d.speakers.A)} ${mode === 'speak' ? 'habla' : 'aparece en el diálogo'}. Cuando sea tu turno, verás tu línea en español: <b>${mode === 'choose' ? 'elígela' : mode === 'write' ? 'escríbela' : 'dila'} en inglés</b>.`
+          : `Ahora eres <b>${esc(d.speakers.A)}</b>. ${mode === 'choose' ? 'Elige' : mode === 'write' ? 'Escribe' : 'Di'} sus líneas de memoria; la app hace tu papel.`}</p>
         <div class="scene-chat act"></div>
         <div class="turn-zone"></div>`;
       const chat = $('.scene-chat', ctx.stage);
@@ -297,7 +315,7 @@ Ex.scene = {
       }
 
       function myTurn(l, idx) {
-        if (mode === 'write') return myWrittenTurn(l, idx);
+        if (mode !== 'speak') return myWrittenTurn(l, idx);
         return new Promise((resolve) => {
           chat.insertAdjacentHTML('beforeend', bubbleHtml(d, l, idx, { en: false, cls: 'my-turn' }));
           const bubble = chat.lastElementChild;
@@ -389,11 +407,18 @@ Ex.scene = {
           $('.play-btn', bubble).style.visibility = 'hidden';
           zone.innerHTML = `
             <div class="turn-card">
-              <div class="label">Tu turno · escribe en inglés</div>
+              <div class="label">Tu turno · ${mode === 'choose' ? 'elige' : 'escribe'} en inglés</div>
               <div class="phrase-en sm">${esc(l.es)}</div>
-              <input class="dict-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Escribe tu respuesta…">
+              ${mode === 'choose' ? '<div class="pick"></div>' : '<input class="dict-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Escribe tu respuesta…">'}
               <div class="write-rep-result"></div>
             </div>`;
+          if (mode === 'choose') {
+            ctx.foot({ msg: '<span class="muted">Elige una opción · teclas 1–4</span>', buttons: [] });
+            choicePicker($('.pick', zone), lineOptions(l), l.en, (ok) => {
+              ctx.foot({ state: ok ? 'ok' : 'bad', msg: `${ok ? icon('check') : icon('x')}<span>${ok ? 'Respuesta correcta.' : 'Esa no era.'}</span>`, buttons: [{ label: 'Continuar', primary: true, onClick: () => { res.ok += ok ? 1 : 0; totalReps++; bubble.classList.remove('my-turn'); bubble.classList.add(ok ? 'said-ok' : 'said-miss'); $('.t-bubble', bubble).insertAdjacentHTML('beforeend', `<div class="t-en">${esc(l.en)}</div>`); $('.play-btn', bubble).style.visibility = ''; wirePlay(bubble); zone.innerHTML = ''; resolve(); } }] });
+            });
+            return;
+          }
           const input = $('.dict-input', zone);
           const complete = (good) => {
             if (good) res.ok++;

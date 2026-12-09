@@ -27,9 +27,21 @@ function bestAnswer(answers, value) {
   return best;
 }
 
+/* En modo Elegir, los ejercicios escritos se convierten en opciones u oraciones para ordenar */
+function chooseVersion(ex, unit) {
+  if (ex.kind === 'gap') {
+    const pool = uniqueBy(unit.practice.flatMap((r) => (r[0] === 'choice' ? r[2] : r[0] === 'gap' ? [r[2][0]] : []))
+      .filter((o) => normAnswer(o) !== normAnswer(ex.answers[0])), normAnswer);
+    return { ...ex, kind: 'choice', options: [ex.answers[0], ...shuffle(pool).slice(0, 2)], answer: ex.answers[0] };
+  }
+  const sentence = ex.answers[0];
+  return { ...ex, kind: 'order', words: sentence.replace(/[.!?]+$/, '').split(/\s+/), answers: [sentence], source: ex.kind, sourcePrompt: ex.prompt };
+}
+
 Ex.classic = {
   render(item, ctx) {
-    const ex = item.ex;
+    if (studyMode() === 'choose' && ['gap', 'translate', 'fix'].includes(item.ex.kind) && !item.chosen) item.chosen = chooseVersion(item.ex, item.unit);
+    const ex = item.chosen || item.ex;
     const kind = CLASSIC_KIND[ex.kind];
     const canSpeak = studyMode() === 'speak' && Speech.canListen;
     let answered = false;
@@ -53,12 +65,14 @@ Ex.classic = {
       body = `<p class="classic-prompt wrong-line">${esc(ex.prompt)}</p>${inputRow(ex.prompt)}`;
     } else {
       if (!item.bank) item.bank = shuffle(ex.words.map((w, i) => ({ w, i })));
-      body = `<div class="answer-zone"></div><div class="bank"></div>`;
+      const source = ex.source === 'translate' ? `<p class="classic-prompt es">${esc(ex.sourcePrompt)}</p>`
+        : ex.source === 'fix' ? `<p class="classic-prompt wrong-line">${esc(ex.sourcePrompt)}</p>` : '';
+      body = `${source}<div class="answer-zone"></div><div class="bank"></div>`;
     }
     ctx.stage.dataset.exercise = ex.id;
     ctx.stage.innerHTML = `
       ${exLabel(kind.icon, `${esc(item.unit.level.name)} · ${esc(item.unit.title)}`)}
-      <p class="prompt"><b>${kind.label}</b>${ex.kind === 'fix' ? ': la oración tiene un error.' : ''}</p>
+      <p class="prompt"><b>${ex.source === 'translate' ? 'Traduce ordenando las palabras' : ex.source === 'fix' ? 'Corrige el error: ordena la oración correcta' : kind.label}</b>${ex.kind === 'fix' ? ': la oración tiene un error.' : ''}</p>
       ${body}
       <div class="reveal"></div>`;
 

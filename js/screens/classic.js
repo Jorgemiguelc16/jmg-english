@@ -66,6 +66,7 @@ function renderClassicUnit(unit) {
   const rows = [
     { n: 1, kind: 'Teoría', icon: 'bookOpen', title: `${unit.theory.length} temas explicados con ejemplos`, meta: p.theory ? 'Leída' : 'Lee la explicación y los ejemplos.', done: p.theory, action: `<a class="btn ${!p.theory ? 'primary' : 'secondary'} sm" href="#classic/${unit.id}/teoria">${p.theory ? 'Repasar' : 'Estudiar'}</a>` },
     { n: 2, kind: 'Práctica', icon: 'pen', title: `${unit.practice.length} ejercicios`, meta: p.best ? `Mejor resultado: ${pctText(p.best)}${p.passed ? ' · aprobada' : ` · necesitas ${pctText(CLASSIC_PASS)}`}` : `Aprueba con ${pctText(CLASSIC_PASS)} o más.`, done: p.passed, action: `<button class="btn ${p.theory && !p.passed ? 'primary' : 'secondary'} sm" id="cl-practice" type="button">${p.best ? 'Practicar otra vez' : 'Empezar'}</button>` },
+    { n: 4, kind: 'Relacionar', icon: 'grid', title: `Une las palabras de ${esc(unit.vocab)} con su significado`, meta: '10 pares por ronda, tocando.', done: false, action: `<button class="btn secondary sm" id="cl-match" type="button">Relacionar</button>`, order: 4 },
     { n: 3, kind: 'Vocabulario', icon: 'layers', title: esc(unit.vocab), meta: `${plural(p.vocabTotal, 'palabra', 'palabras')} · ${p.vocabDone} aprendidas`, done: p.vocabTotal > 0 && p.vocabDone === p.vocabTotal, action: `<button class="btn secondary sm" id="cl-vocab" type="button">${p.vocabDone ? 'Continuar' : 'Empezar'}</button>`, prog: p.vocabTotal ? p.vocabDone / p.vocabTotal : 0 },
   ];
   $('#app').innerHTML = `
@@ -79,7 +80,7 @@ function renderClassicUnit(unit) {
     </section>
 
     <ol class="card lesson-list">
-      ${rows.map((r) => `<li class="lesson-row${r.done ? ' complete' : ''}">
+      ${rows.sort((a, b) => a.n - b.n).map((r) => `<li class="lesson-row${r.done ? ' complete' : ''}">
         <span class="lesson-n">${r.done ? icon('check', 'sm') : r.n}</span>
         <div class="grow">
           <div class="lesson-kind">${icon(r.icon, 'sm')} ${r.kind}</div>
@@ -94,6 +95,7 @@ function renderClassicUnit(unit) {
     ${classicPager(unit)}`;
   $('#cl-practice').onclick = () => startClassicPractice(unit);
   $('#cl-vocab').onclick = () => startClassicVocab(unit);
+  $('#cl-match').onclick = () => startMatch(classicVocab(unit), `Relacionar · ${unit.vocab}`);
   if ($('#cl-test')) $('#cl-test').onclick = () => startClassicTest(unit);
 }
 

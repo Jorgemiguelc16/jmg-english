@@ -63,17 +63,18 @@ function resumeCard(levelId) {
   }
   const { unit, lesson } = next;
   const p = unitProgress(unit);
-  const write = studyMode() === 'write';
+  const mode = studyMode();
+  const write = mode === 'write';
   return `<section class="card resume">
     <p class="eyebrow">Continúa donde te quedaste</p>
     <p class="resume-meta">${esc(level.title)} · Unidad ${unit.n}: ${esc(unit.title)} · Lección ${lesson.n} de ${unit.lessons.length}</p>
     <h2 class="resume-title">${esc(lessonKind(lesson))}: ${esc(lessonTitle(lesson))}</h2>
     <div class="resume-bar"><div class="bar"><div style="width:${pctText(p.pct)}"></div></div><span>${pctText(p.pct)} de la unidad</span></div>
     <div class="row-btns">
-      <button class="btn primary lg" id="resume-go" type="button">${icon(lesson.type === 'reading' ? 'bookOpen' : write ? 'pen' : 'mic', 'sm')} Continuar lección</button>
+      <button class="btn primary lg" id="resume-go" type="button">${icon(lesson.type === 'reading' ? 'bookOpen' : mode === 'choose' ? 'grid' : write ? 'pen' : 'mic', 'sm')} Continuar lección</button>
       <a class="btn secondary lg" href="#course/${unit.id}">Ver la unidad</a>
     </div>
-    <p class="muted small resume-mode">Modo ${write ? '<b>Escribir</b>: practicarás escribiendo, sin micrófono.' : '<b>Hablar</b>: practicarás en voz alta.'} Puedes cambiarlo arriba.</p>
+    <p class="muted small resume-mode">Modo ${mode === 'choose' ? '<b>Elegir</b>: practicarás tocando opciones.' : write ? '<b>Escribir</b>: practicarás escribiendo, sin micrófono.' : '<b>Hablar</b>: practicarás en voz alta.'} Puedes cambiarlo arriba.</p>
   </section>`;
 }
 

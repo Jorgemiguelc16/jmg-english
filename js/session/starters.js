@@ -24,7 +24,7 @@ function memoItem(p, mode = studyMode()) { return { type: 'memorize', phrase: p,
 
 /* pickNext elige la siguiente (por ejemplo, la siguiente de la misma lección). Por defecto, de la misma colección. */
 function startMemorize(p, pickNext = (skip) => nextToMemorize(p.col, skip), mode = studyMode()) {
-  Session.start([memoItem(p, mode)], mode === 'write' ? 'Aprender escribiendo' : 'Aprender hablando', {
+  Session.start([memoItem(p, mode)], { write: 'Aprender escribiendo', choose: 'Aprender eligiendo', speak: 'Aprender hablando' }[mode], {
     onKnown: () => { const n = pickNext([p.id]); return n ? memoItem(n, mode) : null; },
     again: {
       label: p.word ? 'Siguiente palabra' : 'Siguiente frase',
@@ -38,7 +38,7 @@ function startMemorize(p, pickNext = (skip) => nextToMemorize(p.col, skip), mode
 const nextScene = (group, skip = []) => SCENES.find((d) => (!group || d.group === group) && !Store.state.cards[d.id] && !skip.includes(d.id)) || null;
 function sceneItem(d, review = false, mode = studyMode()) { return { type: 'scene', scene: d, review, mode, key: (review ? 'scene-review:' : 'scene:') + d.id }; }
 function startScene(d, mode = studyMode(), pickNext = (skip) => nextScene(d.group, skip)) {
-  Session.start([sceneItem(d, false, mode)], mode === 'write' ? 'Conversación · escritura' : 'Conversación · oral', {
+  Session.start([sceneItem(d, false, mode)], { write: 'Conversación · escritura', choose: 'Conversación · elegir', speak: 'Conversación · oral' }[mode], {
     onKnown: () => { const n = pickNext([d.id]); return n ? sceneItem(n, false, mode) : null; },
     again: {
       label: 'Siguiente conversación',

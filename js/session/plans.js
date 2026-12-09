@@ -14,7 +14,9 @@ const PLANS = {
 const mk = (type, phrase, extra = {}) => ({ type, phrase, key: `${type}:${phrase.id}`, ...extra });
 
 function practiceTypes(n) {
-  const base = Speech.canListen && studyMode() !== 'write'
+  const mode = studyMode();
+  const base = mode === 'choose' ? ['choice', 'build', 'choice', 'build', 'choice', 'build']
+    : Speech.canListen && mode === 'speak'
     ? ['dictation', 'speak', 'build', 'dictation', 'choice', 'speak', 'build']
     : ['dictation', 'build', 'choice', 'dictation', 'build', 'choice', 'dictation'];
   const out = [];

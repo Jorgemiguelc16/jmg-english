@@ -97,7 +97,12 @@ function sceneRow(d) {
 }
 
 function lessonIntro(lesson) {
-  const write = studyMode() === 'write';
+  const mode = studyMode();
+  const write = mode === 'write';
+  if (mode === 'choose') {
+    if (lesson.type === 'scenes') return 'Escucha y lee el diálogo; luego elige cada línea en inglés entre varias opciones.';
+    return 'Entiende cada una y practícala tocando: elige su significado, ordena las palabras y completa lo que falta.';
+  }
   if (lesson.type === 'vocab') return write ? 'Aprende cada palabra con su ejemplo y escríbela hasta que te salga de memoria.' : 'Aprende cada palabra con su ejemplo y repítela en voz alta hasta que te salga sola.';
   if (lesson.type === 'scenes') return write ? 'Lee el diálogo y escribe cada línea; al final escribe tu parte de memoria.' : 'Escucha el diálogo, repite cada línea y actúa tu parte de memoria.';
   return write ? 'Entiende cada frase palabra por palabra y escríbela hasta poder hacerlo de memoria.' : 'Entiende cada frase palabra por palabra y repítela en voz alta hasta decirla de memoria.';
@@ -125,7 +130,10 @@ function renderLesson(unit, lesson) {
     <section class="card unit-summary">
       <div class="unit-meter"><b>${p.done}/${p.total}</b><span>aprendidas</span></div>
       <div class="grow"><div class="bar"><div style="width:${pctText(p.total ? p.done / p.total : 0)}"></div></div></div>
-      <button class="btn primary" id="lesson-go" type="button">${p.complete ? 'Practicar la lección' : p.done ? 'Continuar la lección' : 'Empezar la lección'}</button>
+      <div class="row-btns">
+        ${lesson.type !== 'scenes' && items.length >= 4 ? `<button class="btn secondary" id="lesson-match" type="button">${icon('grid', 'sm')} Relacionar columnas</button>` : ''}
+        <button class="btn primary" id="lesson-go" type="button">${p.complete ? 'Practicar la lección' : p.done ? 'Continuar la lección' : 'Empezar la lección'}</button>
+      </div>
     </section>
 
     <div class="card rows" id="lesson-items">${rows}</div>
@@ -136,6 +144,7 @@ function renderLesson(unit, lesson) {
     </nav>`;
 
   $('#lesson-go').onclick = () => startLesson(lesson);
+  if ($('#lesson-match')) $('#lesson-match').onclick = () => startMatch(items, `Relacionar · ${lessonTitle(lesson)}`);
   const root = $('#lesson-items');
   if (lesson.type === 'vocab') wireWordRows(root, { pickNext: pick, rerender });
   $$('[data-say-phrase]', root).forEach((b) => { b.onclick = () => { const x = PHRASE_BY_ID[b.dataset.sayPhrase]; Speech.say(x.en, sayOpts(x)); }; });

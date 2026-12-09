@@ -38,6 +38,16 @@ Para pasar tu progreso de uno a otro (o a tu celular): **Ajustes → Datos → D
 
 En modo **Hablar**, los ejercicios escritos del curso clásico también se pueden responder con la voz (botón **Decirlo**).
 
+**Tres formas de aprender** (interruptor siempre visible en el menú):
+
+- **Hablar**: repites en voz alta y el micrófono te escucha.
+- **Escribir**: todo se hace escribiendo, sin micrófono.
+- **Elegir**: todo se hace tocando, sin escribir ni hablar. Eliges el significado, eliges la frase en inglés, ordenas las palabras y completas la que falta. En las conversaciones eliges cada línea, y en el curso clásico los ejercicios escritos se convierten en opciones o en palabras para ordenar.
+
+**Toca cualquier palabra en inglés** (en lecciones, frases, conversaciones, teoría y ejercicios) y aparece su significado y su pronunciación, con botones para **Guardar para aprender** (va a Vocabulario → **Mis palabras**) o **Aprender ahora**.
+
+**Relacionar columnas**: 10 palabras o frases en inglés y sus significados mezclados; tocas una de cada lado para unirlas. Está en cada lección de frases o vocabulario, en cada tema de Vocabulario, en Mis palabras, en las unidades del curso clásico y en Práctica libre.
+
 ### Curso práctico
 
 El curso práctico tiene tres niveles:
