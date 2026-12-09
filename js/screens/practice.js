@@ -6,18 +6,18 @@ function renderPractice() {
   const learned = Store.learnedIds().length;
   const memory = [
     { id: 'due', icon: 'brain', title: 'Repaso de memoria', desc: due ? plural(due, 'frase pendiente', 'frases pendientes') : 'No hay repasos pendientes', disabled: !due, run: startRecallDue },
-    { id: 'say', icon: 'mic', title: 'Repetir de memoria', desc: learned ? '10 frases memorizadas al azar, en voz alta' : 'Primero memoriza alguna frase', disabled: !learned, run: () => startRecallFree('speak') },
+    { id: 'say', icon: 'mic', title: 'Repetir de memoria', desc: studyMode() === 'write' ? 'Disponible en modo Hablar' : learned ? '10 frases memorizadas al azar, en voz alta' : 'Primero memoriza alguna frase', disabled: !learned || studyMode() === 'write', run: () => startRecallFree('speak') },
     { id: 'write', icon: 'pen', title: 'Escritura de memoria', desc: learned ? 'Escribe en inglés frases que ya memorizaste' : 'Primero memoriza alguna frase', disabled: !learned, run: () => startRecallFree('write') },
   ];
   const skills = [
     { id: 'listen', icon: 'headphones', title: 'Dictado', desc: 'Escucha y escribe lo que oyes' },
-    { id: 'speak', icon: 'mic', title: 'Pronunciación', desc: 'El micrófono evalúa tu pronunciación' },
+    { id: 'speak', icon: 'mic', title: 'Pronunciación', desc: studyMode() === 'write' ? 'Disponible en modo Hablar' : 'El micrófono evalúa tu pronunciación', disabled: studyMode() === 'write' },
     { id: 'meaning', icon: 'ear', title: 'Comprensión auditiva', desc: 'Entiende frases solo escuchando' },
     { id: 'build', icon: 'grid', title: 'Ordenar frases', desc: 'Construye frases palabra por palabra' },
   ];
   const tile = (m, attr) => `<button class="card tile-card" ${attr} type="button" ${m.disabled ? 'disabled' : ''}><span class="icon-tile">${icon(m.icon)}</span><span><span class="t-title">${m.title}</span><span class="t-desc" style="display:block">${m.desc}</span></span></button>`;
   $('#app').innerHTML = `
-    ${pageHead('Práctica', 'Refuerza lo que ya memorizaste y entrena habilidades específicas.')}
+    ${pageHead('Práctica libre', 'Refuerza lo que ya memorizaste y entrena habilidades específicas, fuera del orden del curso.', 'Práctica', studyModeSwitch())}
     <div class="section-head" style="margin-top:0"><div><h2>Memoria</h2><p>Lo más importante: decir y escribir de memoria lo que ya aprendiste.</p></div></div>
     <div class="tiles">${memory.map((m) => tile(m, `data-mem="${m.id}"`)).join('')}</div>
 

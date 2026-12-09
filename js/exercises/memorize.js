@@ -103,7 +103,14 @@ const isBlocked = (err) => ['not-allowed', 'service-not-allowed', 'audio-capture
 Ex.memorize = {
   render(item, ctx) {
     const p = item.phrase;
-    const STAGES = [
+    const mode = item.mode || 'speak';
+    const STAGES = mode === 'write' ? [
+      { name: 'Entender' },
+      { name: 'Con texto', reps: 1, show: 'full', help: 'Escribe la frase para familiarizarte con su estructura.' },
+      { name: 'Con pistas', reps: 2, show: 'hint', help: 'Completa la frase usando solo las primeras letras como pista.' },
+      { name: 'De memoria', reps: 2, show: 'none', help: 'Escribe la traducción en inglés sin mirar el modelo.' },
+      { name: 'Comprobar' },
+    ] : [
       { name: 'Entender' },
       { name: 'Repetir', reps: 4, show: 'full', model: true, help: 'Escucha el modelo y repítelo igual. Copia el ritmo y la entonación.' },
       { name: 'Con pistas', reps: 3, show: 'hint', model: true, help: 'Ahora solo ves la primera letra de cada palabra.' },
@@ -139,11 +146,11 @@ Ex.memorize = {
         ${tipBox(p)}`;
       wireAudio(ctx.stage, p.en);
       wireChunks(ctx.stage, p);
-      autoSay(p.en);
+      if (mode !== 'write') autoSay(p.en);
       const buttons = [];
       if (isNew) buttons.push({ label: `${icon('check', 'sm')} Ya me la sé`, kind: 'ghost', primary: false, onClick: () => { Speech.stop(); Store.markKnown(p.id); toast('Marcada como conocida'); ctx.done({ known: true }); } });
-      buttons.push({ label: `Empezar a repetir ${icon('arrow', 'sm')}`, primary: true, onClick: nextStage });
-      ctx.foot({ msg: '<span class="muted">Cuando entiendas cada palabra, empieza a repetir.</span>', buttons });
+      buttons.push({ label: `Empezar a ${mode === 'write' ? 'escribir' : 'repetir'} ${icon('arrow', 'sm')}`, primary: true, onClick: nextStage });
+      ctx.foot({ msg: `<span class="muted">${mode === 'write' ? 'Cuando entiendas cada palabra, empieza a escribir.' : 'Cuando entiendas cada palabra, empieza a repetir.'}</span>`, buttons });
     }
 
     /* 2-4. Repeticiones */
@@ -153,26 +160,64 @@ Ex.memorize = {
         ? `<div class="phrase-en">${esc(p.en)}</div><div class="phrase-es">${esc(p.es)}</div>`
         : st.show === 'hint'
           ? `<div class="phrase-en masked">${maskText(p.en)}</div><div class="phrase-es">${esc(p.es)}</div>`
-          : `<div class="memory-card"><span class="label">Dilo en inglés</span><div class="phrase-en sm">${esc(p.es)}</div></div>`;
+          : `<div class="memory-card"><span class="label">${mode === 'write' ? 'Escribe en inglés' : 'Dilo en inglés'}</span><div class="phrase-en sm">${esc(p.es)}</div></div>`;
       ctx.stage.innerHTML = `
         ${stepper()}
         <p class="prompt">${st.help}</p>
         <div class="rep-text">${text}</div>
-        <div class="rep-zone">
+        ${mode === 'write' ? `
+          <input class="dict-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Escribe la frase en inglés…">
+          <div class="write-rep-result"></div>` : `<div class="rep-zone">
           <div class="rep-dots">${Array.from({ length: st.reps }, (_, i) => `<span class="${i < count ? 'on' : ''}"></span>`).join('')}</div>
           <div class="rep-label">Repetición <b>${Math.min(count + 1, st.reps)}</b> de ${st.reps}</div>
           <button class="rep-btn" data-space type="button" aria-label="Repetir">${icon(manual ? 'check' : 'mic')}</button>
           <div class="rep-status">${manual ? (st.model ? 'Escucha y luego toca el botón cuando la hayas dicho en voz alta' : 'Dila en voz alta y toca el botón') : 'Toca el botón o presiona la barra espaciadora'}</div>
           <div class="rep-result"></div>
-        </div>`;
-      $('.rep-btn', ctx.stage).onclick = () => (manual ? manualRep() : doRep());
-      ctx.foot({
-        buttons: [
-          { label: `${icon('volume', 'sm')} Escuchar modelo`, kind: 'secondary', primary: false, onClick: () => Speech.say(p.en) },
+        </div>`}`;
+      if (mode === 'write') {
+        const input = $('.dict-input', ctx.stage);
+        setTimeout(() => input.focus(), 50);
+        ctx.foot({ buttons: [
           { label: 'Saltar etapa', kind: 'ghost', primary: false, onClick: nextStage },
-        ],
-      });
-      if (manual && st.model) setTimeout(() => Speech.say(p.en), 300);
+          { label: 'Comprobar', primary: true, onClick: checkWrittenRep },
+        ] });
+      } else {
+        $('.rep-btn', ctx.stage).onclick = () => (manual ? manualRep() : doRep());
+        ctx.foot({
+          buttons: [
+            { label: `${icon('volume', 'sm')} Escuchar modelo`, kind: 'secondary', primary: false, onClick: () => Speech.say(p.en) },
+            { label: 'Saltar etapa', kind: 'ghost', primary: false, onClick: nextStage },
+          ],
+        });
+        if (manual && st.model) setTimeout(() => Speech.say(p.en), 300);
+      }
+    }
+
+    function checkWrittenRep() {
+      const input = $('.dict-input', ctx.stage);
+      if (!input || input.disabled) return;
+      const value = input.value.trim();
+      const comparison = Text.compare(p.en, value, { mode: 'write' });
+      const passed = comparison.score >= 0.85;
+      $('.write-rep-result', ctx.stage).innerHTML = `
+        <div class="answer-card compact">
+          <div class="aligned">${comparison.html}</div>
+          <div class="you-wrote">${value ? `Tu respuesta: ${esc(value)}` : 'Escribe una respuesta para continuar.'}</div>
+        </div>`;
+      if (passed) {
+        countRep();
+        if (count < STAGES[si].reps) {
+          input.value = '';
+          $('.write-rep-result', ctx.stage).innerHTML = `<p class="rep-status ok">Correcto. Escribe una vez más para fijar la frase.</p>`;
+          input.focus();
+        }
+        return;
+      }
+      Sfx.bad();
+      ctx.foot({ state: 'bad', msg: `${Math.round(comparison.score * 100)}% · revisa las palabras marcadas.`, buttons: [
+        { label: 'Intentar de nuevo', kind: 'secondary', primary: false, onClick: () => { input.value = ''; $('.write-rep-result', ctx.stage).innerHTML = ''; input.focus(); ctx.foot({ buttons: [{ label: 'Comprobar', primary: true, onClick: checkWrittenRep }] }); } },
+        { label: 'Ver respuesta y seguir', primary: true, onClick: nextStage },
+      ] });
     }
 
     function setStatus(html, cls = '') {
@@ -181,7 +226,7 @@ Ex.memorize = {
     }
     function countRep() {
       count++; totalReps++;
-      Store.addReps(1);
+      if (mode !== 'write') Store.addReps(1);
       Sfx.ok();
       const dots = $$('.rep-dots span', ctx.stage);
       if (dots[count - 1]) dots[count - 1].classList.add('on', 'pop');
@@ -189,8 +234,13 @@ Ex.memorize = {
       const st = STAGES[si];
       if (lbl) lbl.innerHTML = count >= st.reps ? '<b>¡Etapa completada!</b>' : `Repetición <b>${count + 1}</b> de ${st.reps}`;
       if (count >= st.reps) {
-        $('.rep-btn', ctx.stage).disabled = true;
-        setTimeout(nextStage, 1100);
+        const button = $('.rep-btn', ctx.stage);
+        const input = $('.dict-input', ctx.stage);
+        if (button) button.disabled = true;
+        if (input) input.disabled = true;
+        if (mode === 'write') {
+          ctx.foot({ state: 'ok', msg: `${icon('check')}<span>Etapa completada.</span>`, buttons: [{ label: 'Continuar', primary: true, onClick: nextStage }] });
+        } else setTimeout(nextStage, 1100);
       }
     }
     function manualRep() {
@@ -279,7 +329,7 @@ Ex.memorize = {
             ${val ? `<div class="you-wrote">Tu respuesta: ${esc(val)}</div>` : ''}
           </div>`;
         ok ? Sfx.ok() : Sfx.bad();
-        Speech.say(p.en);
+        if (mode !== 'write') Speech.say(p.en);
         const buttons = [];
         if (!ok && writeTries < 3) buttons.push({ label: 'Intentar otra vez', kind: 'secondary', primary: false, onClick: () => { input.disabled = false; input.value = ''; $('.result', ctx.stage).innerHTML = ''; input.focus(); ctx.foot({ buttons: [{ label: 'Comprobar', onClick: () => check(false) }] }); } });
         buttons.push({ label: `Terminar ${icon('check', 'sm')}`, primary: true, onClick: finish });

@@ -3,16 +3,34 @@
 
 const learnedIn = (col) => col.items.filter((p) => Store.state.cards[p.id]).length;
 
-// short = nombre corto para la barra inferior del celular
+// short = nombre corto para la barra inferior del celular; group = sección del menú lateral
 const NAV = [
-  { id: 'home', icon: 'home', label: 'Inicio', short: 'Inicio' },
-  { id: 'reading', icon: 'bookOpen', label: 'Lectura', short: 'Leer' },
-  { id: 'vocab', icon: 'layers', label: 'Vocabulario', short: 'Palabras' },
-  { id: 'library', icon: 'book', label: 'Biblioteca', short: 'Frases' },
-  { id: 'translate', icon: 'languages', label: 'Traducir', short: 'Traducir' },
-  { id: 'practice', icon: 'target', label: 'Práctica', short: 'Práctica' },
-  { id: 'settings', icon: 'sliders', label: 'Ajustes', short: 'Ajustes' },
+  { id: 'home', icon: 'home', label: 'Mi curso', short: 'Curso', group: 'Curso' },
+  { id: 'reading', icon: 'bookOpen', label: 'Lectura', short: 'Leer', group: 'Recursos' },
+  { id: 'vocab', icon: 'layers', label: 'Vocabulario', short: 'Palabras', group: 'Recursos' },
+  { id: 'library', icon: 'book', label: 'Frases y diálogos', short: 'Frases', group: 'Recursos' },
+  { id: 'translate', icon: 'languages', label: 'Traductor', short: 'Traducir', group: 'Recursos' },
+  { id: 'practice', icon: 'target', label: 'Práctica libre', short: 'Práctica', group: 'Práctica' },
+  { id: 'settings', icon: 'sliders', label: 'Ajustes', short: 'Ajustes', group: 'Cuenta' },
 ];
+
+/* Interruptor general Hablar / Escribir */
+function studyModeSwitch() {
+  const mode = studyMode();
+  return `<div class="mode-switch" role="group" aria-label="Modo de estudio">${[['speak', 'mic', 'Hablar'], ['write', 'pen', 'Escribir']]
+    .map(([k, ic, label]) => `<button type="button" class="${mode === k ? 'on' : ''}" data-study-mode="${k}" aria-pressed="${mode === k}">${icon(ic, 'sm')}<span>${label}</span></button>`).join('')}</div>`;
+}
+function wireStudyMode() {
+  $$('[data-study-mode]').forEach((b) => {
+    b.onclick = () => {
+      if (studyMode() === b.dataset.studyMode) return;
+      Store.state.settings.studyMode = b.dataset.studyMode;
+      Store.save();
+      toast(b.dataset.studyMode === 'write' ? 'Modo Escribir: practicarás escribiendo, sin micrófono' : 'Modo Hablar: practicarás en voz alta');
+      App.render();
+    };
+  });
+}
 
 function fmtMinutes(sec) { const m = Math.round(sec / 60); return m < 1 && sec > 0 ? '<1' : String(m); }
 function plural(n, one, many) { return `${n} ${n === 1 ? one : many}`; }
@@ -52,10 +70,17 @@ function statusInfo(p) {
 }
 
 function renderSidebar(route) {
-  $('#nav').innerHTML = NAV.map((n) => `<a class="nav-item${n.id === route ? ' active' : ''}" href="#${n.id}">${icon(n.icon)}<span class="nav-long">${n.label}</span><span class="nav-short">${n.short}</span></a>`).join('');
+  const active = route === 'course' || route === 'classic' ? 'home' : route;
+  let group = '';
+  $('#nav').innerHTML = NAV.map((n) => {
+    const head = n.group !== group ? `<span class="nav-group">${n.group}</span>` : '';
+    group = n.group;
+    return `${head}<a class="nav-item${n.id === active ? ' active' : ''}" href="#${n.id}">${icon(n.icon)}<span class="nav-long">${n.label}</span><span class="nav-short">${n.short}</span></a>`;
+  }).join('');
   const sv = Store.streakView();
   const lv = Store.levelInfo();
   $('#side-foot').innerHTML = `
+    <div class="side-mode"><span>Modo de estudio</span>${studyModeSwitch()}</div>
     <div class="mini-stat${sv.status === 'done' ? ' lit' : ''}">${icon('flame')}<div><b>${plural(sv.count, 'día', 'días')}</b><span>Racha actual</span></div></div>
     <div class="mini-stat">${icon('star')}<div class="grow"><b>Nivel ${lv.level}</b><span>${lv.title}</span><div class="bar" style="margin-top:6px"><div style="width:${Math.round(lv.pct * 100)}%"></div></div></div></div>`;
 }

@@ -98,6 +98,7 @@ const Session = (() => {
 
   function finish() {
     if (!s.realDone) { close(); return; }   // solo se marcaron cosas como conocidas
+    if (s.opts.onFinish) s.opts.onFinish(s);
     const streak = Store.finishSession();
     if (streak) streakToast(streak);
     Sfx.done();
@@ -130,10 +131,10 @@ const Session = (() => {
     $$('[data-en]', root()).forEach((b) => { b.onclick = () => Speech.say(b.dataset.en); });
     foot({
       buttons: [
-        s.opts.again
-          ? { label: s.opts.again.label, kind: 'secondary', primary: false, onClick: s.opts.again.run }
-          : { label: 'Otra ronda de 5 min', kind: 'secondary', primary: false, onClick: () => start(buildTimedSession(5), 'Sesión rápida') },
-        { label: 'Volver al inicio', primary: true, onClick: close },
+        ...(s.opts.again && (!s.opts.again.available || s.opts.again.available())
+          ? [{ label: s.opts.again.label, kind: 'secondary', primary: false, onClick: s.opts.again.run }]
+          : []),
+        { label: 'Volver', primary: true, onClick: close },
       ],
     });
     s.i = s.queue.length;

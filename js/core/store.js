@@ -40,11 +40,13 @@ const Store = (() => {
       cards: {},    // phraseId -> { iv, ef, due, reps, lapses, added, last }
       dialogs: {},  // dialogId -> { best, date }
       reads: {},    // lecturaId -> { count, last }
+      course: { kind: 'classic', level: 'int', reviews: {} },  // curso elegido, nivel y repasos de unidad hechos
+      classic: { level: 'a1', units: {} },  // curso clásico: teoría leída y práctica aprobada por unidad
       custom: [],   // frases propias: { id, en, es, src, chunks }
       memoCol: 'intermediate',
       memoSit: '',  // situación elegida en Intermedio / Avanzado
       totalReps: 0,
-      settings: { voice: '', rate: 0.95, autoplay: true, sounds: true, accent: 'us' },
+      settings: { voice: '', rate: 0.95, autoplay: true, sounds: true, accent: 'us', studyMode: 'speak' },
     };
   }
 

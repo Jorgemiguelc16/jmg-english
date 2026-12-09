@@ -1,6 +1,6 @@
 # JMG English
 
-Plataforma personal para aprender a **conversar** en inglés.
+Curso personal para aprender inglés con lecciones, práctica escrita y oral.
 
 ## Cómo abrirla
 
@@ -18,6 +18,7 @@ Si ya abriste la app una vez con internet, después también abre sin conexión 
 Sin internet:
 
 - **Micrófono:** no funciona. En su lugar tú marcas cada repetición con el botón.
+- **Modo Escribir:** funciona igual sin internet: aprendes frases, conversaciones y repasos escribiendo, sin micrófono.
 - **Voz:** las voces "Natural" necesitan internet. Se usa la voz en inglés instalada en la computadora (más robótica). Si no tienes ninguna, instálala en **Configuración de Windows → Hora e idioma → Voz → Agregar voces → English**.
 - **Traducir:** funciona si descargaste el traductor sin internet. Hazlo una vez con internet desde **Traducir → Descargar**. Funciona en Edge y Chrome de la computadora.
 
@@ -28,27 +29,38 @@ La app te avisa arriba cuando estás sin internet.
 Se guarda en el navegador donde estudias. La versión de GitHub y la local tienen progresos **separados**.
 Para pasar tu progreso de uno a otro (o a tu celular): **Ajustes → Datos → Descargar** y luego **Cargar** en el otro.
 
-## Cómo usarla (el método)
+## Cómo usarla: dos cursos
 
-Cada día, en **Inicio**:
+**Mi curso** es la pantalla principal. Arriba hay un carrusel de fotos y debajo eliges el curso:
 
-1. **Repaso de memoria**: actúas de memoria las conversaciones y frases que ya aprendiste.
-2. **Aprende una conversación** (Vida diaria · Amigos · Trabajo y uni), como un actor:
-   1. **Escuchar**: la escena con dos voces, traducción y palabra por palabra (toca una línea).
-   2. **Repetir** línea por línea, las veces que quieras (tus líneas 3 veces).
-   3. **Tu parte**: la otra persona habla y tú dices tus líneas **de memoria**.
-   4. **Cambia de papel**: ahora haces el otro personaje.
-3. **Frases sueltas** (opcional): películas, palabras cotidianas y tus propias frases.
+- **Curso clásico** (teoría y práctica, como un libro): niveles **A1, A2, B1 y B2**, con 24 unidades de gramática. Cada unidad tiene **Teoría** (explicación en español, tablas, ejemplos con audio y errores comunes), **Práctica** (10 ejercicios: elegir, completar, ordenar, traducir y corregir el error; se aprueba con 70 %) y **Vocabulario**. Si ya dominas una unidad, haz la **Prueba rápida**: con 4 de 5 correctas queda aprobada.
+- **Curso práctico** (tu método): frases, conversaciones y repetición, como se explica abajo.
 
-**Frases del día a día (Intermedio y Avanzado):** 164 frases intermedias y 160 avanzadas que se usan todos los días, en 16 situaciones: alegría, tristeza, enojo, estrés, sorpresa, miedo y nervios, disculpas, agradecer, animar, con amigos, planes, opinar y discutir, quejarse, trabajo, cariño y relaciones, e indiferencia y dudas. En Inicio eliges la colección y la situación. Los modismos explican qué significan de verdad.
+En modo **Hablar**, los ejercicios escritos del curso clásico también se pueden responder con la voz (botón **Decirlo**).
+
+### Curso práctico
+
+El curso práctico tiene tres niveles:
+
+- **Intermedio** (9 unidades): emociones, momentos difíciles, conflictos, estrés y salud, vida social, opiniones, trabajo, relaciones y emergencias.
+- **Avanzado** (9 unidades): las mismas situaciones con expresiones y modismos de nativos, más una unidad de inglés británico.
+- **Fundamentos** (4 unidades): repaso de lo básico. Marca **Ya me la sé** en lo que ya dominas.
+
+Cada unidad tiene sus lecciones en orden: **Vocabulario**, **Frases**, **Lectura**, **Conversación** y un **Repaso** final. En Mi curso, **Continuar lección** te lleva siempre a lo que te toca. Puedes abrir cualquier unidad o lección cuando quieras: no hay nada bloqueado.
+
+**Hablar o Escribir:** el interruptor está siempre en el menú (y arriba en cada lección). En **Escribir**, todas las lecciones, conversaciones y repasos se hacen escribiendo, sin micrófono: sirve para lugares donde no puedes hablar. En **Hablar**, repites en voz alta y el micrófono te escucha.
+
+**Recursos** (en el menú): Lectura, Vocabulario, Frases y diálogos (todo el contenido para consultar libremente) y el Traductor. **Práctica libre** tiene ejercicios fuera del orden del curso.
+
+**Frases del día a día (Intermedio y Avanzado):** 164 frases intermedias y 160 avanzadas que se usan todos los días, en 16 situaciones. Los modismos explican qué significan de verdad.
 
 **Lectura:** 12 textos cortos para leer mientras los escuchas. Se resalta la oración que suena, tocas cualquier palabra para ver qué significa y puedes guardar oraciones para memorizarlas. Léelos varias veces: escuchando, con traducción y en voz alta. Cada lectura completa cuenta para tu racha.
 
-**Vocabulario:** 329 palabras en 18 temas (casa, comida, cuerpo y salud, ropa, ciudad, viajes, trabajo, dinero, emociones...), cada una con cómo suena y un ejemplo. **Palabras de hoy**: 5 palabras nuevas cada día, en Inicio y en Vocabulario.
+**Vocabulario:** 329 palabras en 18 temas (casa, comida, cuerpo y salud, ropa, ciudad, viajes, trabajo, dinero, emociones...), cada una con cómo suena y un ejemplo. **Palabras de hoy**: 5 palabras nuevas cada día, en Vocabulario.
 
-**Preguntas, respuestas y emergencias:** en Frases sueltas y en la Biblioteca hay tres colecciones nuevas: **Preguntas** (cada tipo de pregunta y cómo se responde), **Respuestas** (formas naturales de contestar) y **Emergencias**. También hay 8 conversaciones de emergencia: llamar al 911, farmacia, robo, perderse, urgencias, pasaporte, desmayo y fuga de gas.
+**Preguntas, respuestas y emergencias:** están en el curso y en Frases y diálogos: **Preguntas** (cada tipo de pregunta y cómo se responde), **Respuestas** (formas naturales de contestar) y **Emergencias**. También hay 8 conversaciones de emergencia: llamar al 911, farmacia, robo, perderse, urgencias, pasaporte, desmayo y fuga de gas.
 
-**Inglés británico:** arriba en Inicio (o en Ajustes) eliges el acento, **Americano** o **Británico**. Cambia las voces y lo que entiende el micrófono. Las conversaciones y frases de la colección **Británico** siempre suenan británicas, aunque tengas elegido el acento americano. Las voces dependen del navegador: Edge tiene las mejores.
+**Inglés británico:** arriba en Mi curso (o en Ajustes) eliges el acento, **Americano** o **Británico**. Cambia las voces y lo que entiende el micrófono. Las conversaciones y frases de la colección **Británico** siempre suenan británicas, aunque tengas elegido el acento americano. Las voces dependen del navegador: Edge tiene las mejores.
 
 **Traducir:** en el menú, escribe lo que quieres decir en español y la app te dice cómo se dice en inglés. Puedes escucharlo, ver el significado de cada palabra y guardarlo para memorizarlo. Con internet, tu frase se envía a un servicio de traducción (Google Translate o MyMemory), así que evita escribir datos privados. Sin internet usa el traductor de tu navegador, dentro de tu computadora.
 
@@ -80,11 +92,22 @@ Lo más fácil es usar **Traducir** o **Agregar** dentro de la app. Si prefieres
 |---|---|
 | `index.html` | Página principal. Carga los archivos en orden |
 | `css/` | Diseño, un archivo por parte de la app. `responsive.css` va siempre al final |
-| `js/data/` | **Contenido**: temas, diálogos, consejos, películas, palabras, vocabulario por temas, preguntas/respuestas/emergencias (`phrasebook.js`), lecturas, británico, glosario y conversaciones |
+| `js/data/classic/` | **Curso clásico**: teoría y ejercicios de A1, A2, B1 y B2 (un archivo por nivel) |
+| `js/data/` | **Contenido**: temas, diálogos, consejos, películas, palabras, vocabulario por temas, preguntas/respuestas/emergencias (`phrasebook.js`), plan del curso (`course.js`), lecturas, británico, glosario y conversaciones |
 | `js/core/` | Base: utilidades, íconos, progreso (`store.js`), comparar respuestas (`text.js`), voz y micrófono (`speech.js`) y traductor con y sin internet (`translator.js`) |
 | `js/exercises/` | Ejercicios: práctica (`practice.js`), memorizar (`memorize.js`) y conversaciones (`scene.js`) |
-| `js/session/` | Sesiones: planes por tiempo (`plans.js`), pantalla de ejercicios (`session.js`) e inicio de cada tipo (`starters.js`) |
-| `js/screens/` | Una pantalla por archivo: inicio, lectura, vocabulario, biblioteca, traducir, agregar, práctica, ajustes y bienvenida |
+| `js/session/` | Sesiones: planes por tiempo (`plans.js`), pantalla de ejercicios (`session.js`), inicio de cada tipo (`starters.js`) y lógica del curso (`course.js`) |
+| `js/screens/` | Una pantalla por archivo: Mi curso y carrusel (`home.js`), curso clásico (`classic.js`), unidades y lecciones (`course.js`), lectura, vocabulario, biblioteca, traducir, agregar, práctica, ajustes y bienvenida |
 | `js/main.js` | Arranque, rutas y aviso de sin internet |
 | `sw.js` | Guarda una copia de la app para abrirla sin internet |
 | `server.js` + `.bat` | Solo para usarla en local |
+
+## Créditos de las fotos
+
+Las fotos del carrusel están guardadas en `assets/img/` y vienen de Wikimedia Commons:
+
+- `estudiar-juntos.jpg`: "Students using a computer laptop", de Kwameghana (Bright Kwame Ayisi). Dominio público (CC0).
+- `tomar-apuntes.jpg`: "Writing notes while using a laptop at a desk", de Shixart1985. Licencia CC BY 2.0.
+- `conversar-cafe.jpg`: "Chatting in a coffee shop", de Nick Hillier (Unsplash). Dominio público (CC0).
+- `clase.jpg`: "Room-education-classroom-children-library-students", de pxhere. Dominio público (CC0).
+

@@ -2,10 +2,11 @@
 /* Punto de entrada: rutas de la app y arranque. */
 
 const App = {
-  routes: { home: renderHome, library: renderLibrary, reading: renderReading, vocab: renderVocab, translate: renderTranslate, add: renderAdd, practice: renderPractice, settings: renderSettings },
+  routes: { home: renderHome, library: renderLibrary, course: renderCourse, classic: renderClassic, reading: renderReading, vocab: renderVocab, translate: renderTranslate, add: renderAdd, practice: renderPractice, settings: renderSettings },
   render() {
     Speech.stop();   // al cambiar de pantalla se corta el audio
-    let [route, sub] = (location.hash || '#home').slice(1).split('/');
+    let [route, ...rest] = (location.hash || '#home').slice(1).split('/');
+    const sub = rest.length ? rest.join('/') : undefined;
     if (!App.routes[route]) route = 'home';
     const sidebar = $('#sidebar');
     if (!Store.state.onboarded) { sidebar.classList.add('hidden'); renderWelcome(); return; }
@@ -13,6 +14,7 @@ const App = {
     renderSidebar(route);
     App.routes[route](sub);
     $('#app').insertAdjacentHTML('afterbegin', offlineNotice());
+    wireStudyMode();
     window.scrollTo(0, 0);
   },
 };
@@ -23,7 +25,7 @@ function offlineNotice() {
   const voice = Speech.hasOfflineEnglish()
     ? 'La voz será la que trae tu computadora (suena más robótica).'
     : 'Esta computadora no tiene voz en inglés sin internet: puedes instalar una en Configuración de Windows → Hora e idioma → Voz.';
-  return `<div class="offline-note">${icon('wifiOff')}<div><b>Estás sin internet.</b> Puedes seguir estudiando: en vez del micrófono, tú marcas cada repetición. ${voice} Traducir funciona si descargaste el traductor sin internet.</div></div>`;
+  return `<div class="offline-note">${icon('wifiOff')}<div><b>Estás sin internet.</b> Las lecciones escritas, lecturas, vocabulario y repasos siguen disponibles. El modo Hablar permite autoevaluarte manualmente; el reconocimiento de voz requiere conexión. ${voice} Traducir funciona si descargaste el traductor sin internet.</div></div>`;
 }
 
 function onConnectionChange() {

@@ -118,14 +118,15 @@ function drawReaderText(r) {
   });
 }
 
-function renderReader(r) {
+/* course: { back, backLabel, eyebrow } cuando la lectura es una lección del curso */
+function renderReader(r, course = null) {
   reader.playing = false;
   reader.selected = null;
   const index = READINGS.indexOf(r);
-  const next = READINGS[index + 1];
+  const next = course ? null : READINGS[index + 1];
   $('#app').innerHTML = `
-    <a class="back-link" href="#reading">${icon('arrowLeft', 'sm')} Lectura</a>
-    ${pageHead(esc(r.title), esc(r.titleEs), esc(r.topic), `<span id="reading-count">${readBadge(r)}</span>`)}
+    <a class="back-link" href="${course ? course.back : '#reading'}">${icon('arrowLeft', 'sm')} ${course ? esc(course.backLabel) : 'Lectura'}</a>
+    ${pageHead(esc(r.title), esc(r.titleEs), course ? course.eyebrow : esc(r.topic), `<span id="reading-count">${readBadge(r)}</span>`)}
     <div class="row-btns reader-controls" id="reader-controls"></div>
     <article class="card reading-text" id="reading-text"></article>
     <div class="card word-panel hidden" id="word-panel"></div>
@@ -134,6 +135,7 @@ function renderReader(r) {
       <div class="row-btns">
         <button class="btn secondary" id="rd-done" type="button">${icon('check', 'sm')} Terminé de leer</button>
         ${next ? `<a class="btn ghost" href="#reading/${next.id}">Siguiente texto ${icon('arrow', 'sm')}</a>` : ''}
+        ${course ? `<a class="btn ghost" href="${course.back}">Volver a la unidad ${icon('arrow', 'sm')}</a>` : ''}
       </div>
     </div>`;
   drawReaderControls(r);

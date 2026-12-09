@@ -7,11 +7,13 @@
 }
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; padding: 4px 8px 18px; }
 .brand-mark {
-  width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center;
-  background: var(--accent); color: var(--on-accent); font-weight: 800; font-size: 1.05rem;
+  width: 38px; height: 38px; border-radius: 6px; display: grid; place-items: center;
+  background: var(--accent); color: var(--on-accent); font-family: var(--serif); font-weight: 600; font-size: 1.2rem;
 }
-.brand-name { display: flex; flex-direction: column; font-weight: 700; font-size: .98rem; line-height: 1.2; }
-.brand-name small { font-weight: 500; font-size: .74rem; color: var(--muted); }
+.brand-name { display: flex; flex-direction: column; font-family: var(--serif); font-weight: 600; font-size: 1.12rem; line-height: 1.2; color: var(--text); }
+.brand-name small { font-family: var(--font); font-weight: 600; font-size: .66rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-top: 2px; }
+.nav-group { display: block; padding: 16px 10px 6px; font-size: .68rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--faint); }
+.nav-group:first-child { padding-top: 4px; }
 .nav { display: flex; flex-direction: column; gap: 2px; }
 .nav-item {
   display: flex; align-items: center; gap: 11px; padding: 9px 10px; border-radius: var(--radius-sm);
@@ -19,7 +21,7 @@
 }
 .nav-item .i { color: var(--muted); }
 .nav-item:hover { background: var(--surface-2); }
-.nav-item.active { background: var(--accent-soft); color: var(--accent-ink); font-weight: 600; }
+.nav-item.active { background: var(--accent-soft); color: var(--accent-ink); font-weight: 600; box-shadow: inset 3px 0 0 var(--accent); }
 .nav-item.active .i { color: var(--accent); }
 .side-foot { margin-top: auto; display: grid; gap: 10px; }
 .mini-stat { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-2); }
@@ -28,14 +30,35 @@
 .mini-stat b { font-size: .92rem; }
 .mini-stat span { font-size: .78rem; color: var(--muted); display: block; }
 
-.main { flex: 1; min-width: 0; padding: 32px 40px 72px; max-width: 1180px; }
+.main { flex: 1; min-width: 0; padding: 36px 48px 80px; max-width: 1240px; }
 
 /* ============ Encabezados de página ============ */
 .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
-.eyebrow { font-size: .78rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
-.page-head p.sub { color: var(--muted); margin-top: 6px; max-width: 640px; }
+.eyebrow { font-size: .72rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--gold); margin-bottom: 8px; }
+.page-head { padding-bottom: 20px; border-bottom: 1px solid var(--border); }
+.page-head p.sub { color: var(--muted); margin-top: 8px; max-width: 680px; font-size: .98rem; }
 .section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 30px 0 12px; }
 .section-head p { color: var(--muted); font-size: .88rem; margin-top: 2px; }
+
+.course-banner {
+  padding: 26px 30px;
+  margin: 0 0 18px;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+.course-kicker { color: var(--accent); font-size: .72rem; font-weight: 700; letter-spacing: .11em; }
+.course-banner h2 { margin-top: 8px; font-size: 1.35rem; }
+.course-banner > p { max-width: 660px; margin-top: 6px; color: var(--muted); }
+.study-mode { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 14px; margin-top: 20px; }
+.study-mode-label { font-size: .86rem; font-weight: 600; }
+.study-mode-options { display: inline-flex; gap: 3px; padding: 3px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); }
+.study-mode-options button { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 12px; border: 1px solid transparent; border-radius: 7px; background: transparent; color: var(--muted); font-size: .85rem; font-weight: 600; cursor: pointer; }
+.study-mode-options button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.study-mode-options button.selected { border-color: var(--border); background: var(--surface); color: var(--accent-ink); box-shadow: var(--shadow-sm); }
+.study-mode-hint { color: var(--muted); font-size: .82rem; }
 
 /* Aviso sin internet */
 .offline-note { display: flex; gap: 12px; align-items: flex-start; padding: 12px 16px; margin-bottom: 20px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); color: var(--text-2); font-size: .88rem; line-height: 1.5; }

@@ -1,0 +1,91 @@
+/* ============ Curso: Mi curso, unidades y lecciones ============ */
+
+/* Interruptor Hablar / Escribir */
+.mode-switch { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-2); }
+.mode-switch button { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border: 0; border-radius: 6px; background: transparent; color: var(--muted); font-size: .85rem; font-weight: 600; cursor: pointer; }
+.mode-switch button:hover { color: var(--text); }
+.mode-switch button.on { background: var(--accent); color: var(--on-accent); }
+.mode-switch button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.side-mode { display: grid; gap: 6px; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-2); }
+.side-mode > span { font-size: .68rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--faint); }
+.side-mode .mode-switch { background: var(--surface); width: 100%; }
+.side-mode .mode-switch button { flex: 1; justify-content: center; }
+.head-tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+/* Distribución */
+.course-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 28px; margin-top: 24px; align-items: start; }
+.course-main { display: grid; gap: 18px; min-width: 0; }
+.course-side { display: grid; gap: 16px; position: sticky; top: 24px; }
+
+/* Continuar */
+.resume { padding: 26px 28px; border-top: 3px solid var(--accent); }
+.resume .eyebrow { margin-bottom: 6px; }
+.resume-meta { color: var(--muted); font-size: .88rem; }
+.resume-title { font-size: 1.55rem; margin: 6px 0 14px; }
+.resume-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; font-size: .84rem; color: var(--muted); }
+.resume-bar .bar { flex: 1; max-width: 360px; }
+.resume-mode { margin-top: 14px; }
+.due-strip { display: flex; align-items: center; gap: 14px; padding: 14px 18px; }
+
+/* Niveles */
+.level-tabs { display: flex; gap: 0; border-bottom: 1px solid var(--border); margin-top: 10px; overflow-x: auto; scrollbar-width: none; }
+.level-tab { display: inline-flex; align-items: baseline; gap: 8px; padding: 12px 18px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--muted); font-family: var(--serif); font-size: 1.1rem; font-weight: 600; cursor: pointer; white-space: nowrap; margin-bottom: -1px; }
+.level-tab small { font-family: var(--font); font-size: .76rem; color: var(--faint); font-weight: 600; }
+.level-tab:hover { color: var(--text); }
+.level-tab.on { color: var(--accent); border-bottom-color: var(--accent); }
+.level-head { display: flex; justify-content: space-between; gap: 20px; align-items: flex-end; }
+.level-head p { margin-top: 4px; max-width: 560px; }
+.level-meter { display: grid; text-align: right; }
+.level-meter b { font-family: var(--serif); font-size: 1.8rem; font-weight: 600; color: var(--accent); line-height: 1; }
+.level-meter span { font-size: .78rem; color: var(--muted); }
+
+/* Unidades */
+.unit-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.unit-card { display: flex; align-items: flex-start; gap: 18px; padding: 18px 20px; text-decoration: none; color: var(--text); transition: border-color .15s, box-shadow .15s; }
+.unit-card:hover { border-color: var(--accent); box-shadow: var(--shadow); }
+.unit-num { font-family: var(--serif); font-size: 1.7rem; font-weight: 600; color: var(--faint); line-height: 1; min-width: 40px; padding-top: 2px; }
+.unit-body { flex: 1; display: grid; gap: 3px; min-width: 0; }
+.unit-kicker { font-size: .7rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.unit-title { font-family: var(--serif); font-size: 1.2rem; font-weight: 600; }
+.unit-desc { color: var(--text-2); font-size: .9rem; }
+.unit-progress { display: flex; align-items: center; gap: 10px; margin-top: 8px; font-size: .78rem; color: var(--muted); }
+.unit-progress .bar { flex: 1; max-width: 280px; display: block; }
+.unit-progress .bar > span { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
+
+/* Panel lateral */
+.side-card { padding: 18px 20px; }
+.side-card h3 { margin-bottom: 12px; }
+.stat-pairs { margin: 0; display: grid; gap: 10px; }
+.stat-pairs div { display: flex; justify-content: space-between; gap: 12px; font-size: .88rem; border-bottom: 1px dashed var(--border); padding-bottom: 8px; }
+.stat-pairs div:last-child { border-bottom: 0; padding-bottom: 0; }
+.stat-pairs dt { color: var(--muted); }
+.stat-pairs dd { margin: 0; font-weight: 600; text-align: right; }
+.side-card .activity { margin-top: 10px; }
+.tip-text { font-family: var(--serif); font-size: 1rem; line-height: 1.55; color: var(--text-2); }
+
+/* Unidad */
+.unit-summary { display: flex; align-items: center; gap: 22px; padding: 18px 22px; margin: 22px 0 16px; flex-wrap: wrap; }
+.unit-meter { display: grid; }
+.unit-meter b { font-family: var(--serif); font-size: 1.7rem; font-weight: 600; color: var(--accent); line-height: 1.1; }
+.unit-meter span { font-size: .78rem; color: var(--muted); }
+.unit-summary .grow { min-width: 160px; }
+.lesson-list { list-style: none; margin: 0; padding: 0; }
+.lesson-row { display: flex; align-items: center; gap: 16px; padding: 16px 20px; border-bottom: 1px solid var(--border); }
+.lesson-row:last-child { border-bottom: 0; }
+.lesson-row.next { background: var(--accent-soft); }
+.lesson-n { width: 32px; height: 32px; flex-shrink: 0; border-radius: 50%; display: grid; place-items: center; border: 1.5px solid var(--border-strong); font-weight: 700; font-size: .85rem; color: var(--muted); background: var(--surface); }
+.lesson-row.complete .lesson-n { background: var(--ok); border-color: var(--ok); color: #fff; }
+.lesson-row.next .lesson-n { border-color: var(--accent); color: var(--accent); }
+.lesson-kind { display: flex; align-items: center; gap: 6px; font-size: .7rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--gold); }
+.lesson-title { display: block; font-family: var(--serif); font-size: 1.08rem; font-weight: 600; color: var(--text); text-decoration: none; margin: 2px 0; }
+a.lesson-title:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.lesson-meta { font-size: .84rem; color: var(--muted); }
+.lesson-prog { width: 120px; display: flex; align-items: center; gap: 8px; font-size: .76rem; color: var(--muted); }
+.lesson-prog .bar { flex: 1; }
+.pager { display: flex; justify-content: space-between; gap: 12px; margin-top: 18px; }
+.p-tip { font-size: .8rem; color: var(--muted); margin-top: 4px; font-style: italic; }
+
+/* Tipografía editorial para el inglés que estudias */
+.phrase-en, .np-en, .tr-en, .t-en, .reading-text { font-family: var(--serif); }
+.phrase-en { font-weight: 600; letter-spacing: -.005em; }
+.reading-text { font-size: 1.2rem; }

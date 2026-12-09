@@ -4,15 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#4f46e5">
+  <meta name="theme-color" content="#1f3b5c">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="JMG English">
   <title>JMG English</title>
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <!-- El orden importa: responsive.css debe ir al final -->
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/layout.css">
@@ -24,6 +21,13 @@
   <link rel="stylesheet" href="css/scenes.css">
   <link rel="stylesheet" href="css/translate.css">
   <link rel="stylesheet" href="css/reading.css">
+  <link rel="stylesheet" href="css/course.css">
+  <link rel="stylesheet" href="css/classic.css">
+  <!-- Fotos del carrusel: se guardan para usar la app sin internet -->
+  <link rel="prefetch" href="assets/img/estudiar-juntos.jpg">
+  <link rel="prefetch" href="assets/img/tomar-apuntes.jpg">
+  <link rel="prefetch" href="assets/img/conversar-cafe.jpg">
+  <link rel="prefetch" href="assets/img/clase.jpg">
   <link rel="stylesheet" href="css/responsive.css">
 </head>
 <body>
@@ -31,7 +35,7 @@
     <aside class="sidebar" id="sidebar">
       <a class="brand" href="#home">
         <span class="brand-mark">J</span>
-        <span class="brand-name">JMG English<small>Espacio personal</small></span>
+        <span class="brand-name">JMG English<small>Curso de inglés</small></span>
       </a>
       <nav class="nav" id="nav" aria-label="Principal"></nav>
       <div class="side-foot" id="side-foot"></div>
@@ -55,6 +59,11 @@
   <script src="js/data/readings.js"></script>
   <script src="js/data/glossary.js"></script>
   <script src="js/data/collections.js"></script>
+  <script src="js/data/course.js"></script>
+  <script src="js/data/classic/a1.js"></script>
+  <script src="js/data/classic/a2.js"></script>
+  <script src="js/data/classic/b1.js"></script>
+  <script src="js/data/classic/b2.js"></script>
   <script src="js/data/scenes.js"></script>
   <!-- Núcleo: utilidades, progreso, texto y voz -->
   <script src="js/core/util.js"></script>
@@ -67,14 +76,19 @@
   <script src="js/exercises/practice.js"></script>
   <script src="js/exercises/memorize.js"></script>
   <script src="js/exercises/scene.js"></script>
+  <script src="js/exercises/classic.js"></script>
   <!-- Sesiones -->
   <script src="js/session/plans.js"></script>
   <script src="js/session/session.js"></script>
   <script src="js/session/starters.js"></script>
+  <script src="js/session/course.js"></script>
+  <script src="js/session/classic.js"></script>
   <!-- Pantallas -->
   <script src="js/screens/shared.js"></script>
   <script src="js/screens/welcome.js"></script>
   <script src="js/screens/home.js"></script>
+  <script src="js/screens/course.js"></script>
+  <script src="js/screens/classic.js"></script>
   <script src="js/screens/library.js"></script>
   <script src="js/screens/reading.js"></script>
   <script src="js/screens/vocabulary.js"></script>

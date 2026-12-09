@@ -7,8 +7,8 @@ function renderWelcome() {
     <section class="welcome card">
       <div class="card-body">
         <div class="brand-mark" style="width:44px;height:44px;font-size:1.3rem;border-radius:11px">J</div>
-        <h1>Configura tu espacio</h1>
-        <p class="lead">Aprende inglés como se aprende un guion: entendiendo cada palabra y repitiendo en voz alta hasta que la frase sale sola.</p>
+        <h1>Bienvenido a tu curso de inglés</h1>
+        <p class="lead">Un curso por niveles y unidades: vocabulario, frases, lecturas y conversaciones. Puedes aprender hablando o escribiendo, y funciona sin internet.</p>
         <div class="features">
           <div class="feature"><div class="icon-tile">${icon('messages')}</div><div><b>1 · Conversaciones completas</b><span>${SCENES.length} escenas reales de vida diaria, amigos, trabajo y universidad.</span></div></div>
           <div class="feature"><div class="icon-tile">${icon('mic')}</div><div><b>2 · Repite y actúa tu parte</b><span>Escuchas, repites línea por línea y luego dices tu parte de memoria. El micrófono te escucha.</span></div></div>

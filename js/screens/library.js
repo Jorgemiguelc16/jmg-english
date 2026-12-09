@@ -8,7 +8,7 @@ function libTabs(current) {
 }
 function renderScenesLibrary() {
   $('#app').innerHTML = `
-    ${pageHead('Biblioteca', 'Elige una conversación y apréndela como un actor: escuchar, repetir y actuar tu parte de memoria.')}
+    ${pageHead('Frases y diálogos', 'Todo el contenido del curso para consultar libremente: conversaciones y colecciones de frases.', 'Recursos')}
     ${libTabs('scenes')}
     <div class="card rows">
       <div class="toolbar lib">
@@ -52,7 +52,7 @@ function renderLibrary(sub) {
   else filterHtml = '<span></span>';
 
   $('#app').innerHTML = `
-    ${pageHead('Biblioteca', 'Elige cualquier frase y memorízala con el método de repetición.')}
+    ${pageHead('Frases y diálogos', 'Todo el contenido del curso para consultar libremente. Elige cualquier frase y apréndela.', 'Recursos')}
     ${libTabs(col.id)}
     <div class="card rows">
       <div class="toolbar lib">

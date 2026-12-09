@@ -20,38 +20,38 @@ function nextToMemorize(colId, skip = []) {
   return (col && col.items.find((p) => !Store.state.cards[p.id] && !skip.includes(p.id))) || null;
 }
 
-function memoItem(p) { return { type: 'memorize', phrase: p, key: 'memorize:' + p.id }; }
+function memoItem(p, mode = studyMode()) { return { type: 'memorize', phrase: p, mode, key: 'memorize:' + p.id }; }
 
-/* pickNext elige la siguiente (por ejemplo, otra palabra del mismo tema). Por defecto, de la misma colección. */
-function startMemorize(p, pickNext = (skip) => nextToMemorize(p.col, skip)) {
-  Session.start([memoItem(p)], 'Memorizar', {
-    onKnown: () => { const n = pickNext([p.id]); return n ? memoItem(n) : null; },
+/* pickNext elige la siguiente (por ejemplo, la siguiente de la misma lección). Por defecto, de la misma colección. */
+function startMemorize(p, pickNext = (skip) => nextToMemorize(p.col, skip), mode = studyMode()) {
+  Session.start([memoItem(p, mode)], mode === 'write' ? 'Aprender escribiendo' : 'Aprender hablando', {
+    onKnown: () => { const n = pickNext([p.id]); return n ? memoItem(n, mode) : null; },
     again: {
-      label: p.word ? 'Memorizar otra palabra' : 'Memorizar otra frase',
-      run: () => {
-        const n = pickNext([p.id]) || nextToMemorize(Store.state.memoCol);
-        if (n) startMemorize(n, pickNext); else toast('Ya memorizaste todo lo de aquí');
-      },
+      label: p.word ? 'Siguiente palabra' : 'Siguiente frase',
+      available: () => !!pickNext([p.id]),
+      run: () => { const n = pickNext([p.id]); if (n) startMemorize(n, pickNext, mode); },
     },
   });
 }
 
 /* Conversaciones */
 const nextScene = (group, skip = []) => SCENES.find((d) => (!group || d.group === group) && !Store.state.cards[d.id] && !skip.includes(d.id)) || null;
-function sceneItem(d, review = false) { return { type: 'scene', scene: d, review, key: (review ? 'scene-review:' : 'scene:') + d.id }; }
-function startScene(d) {
-  Session.start([sceneItem(d)], 'Conversación', {
-    onKnown: () => { const n = nextScene(d.group); return n ? sceneItem(n) : null; },
+function sceneItem(d, review = false, mode = studyMode()) { return { type: 'scene', scene: d, review, mode, key: (review ? 'scene-review:' : 'scene:') + d.id }; }
+function startScene(d, mode = studyMode(), pickNext = (skip) => nextScene(d.group, skip)) {
+  Session.start([sceneItem(d, false, mode)], mode === 'write' ? 'Conversación · escritura' : 'Conversación · oral', {
+    onKnown: () => { const n = pickNext([d.id]); return n ? sceneItem(n, false, mode) : null; },
     again: {
-      label: 'Otra conversación',
-      run: () => { const n = nextScene(d.group) || nextScene(); if (n) startScene(n); else toast('Ya aprendiste todas las conversaciones'); },
+      label: 'Siguiente conversación',
+      available: () => !!pickNext([d.id]),
+      run: () => { const n = pickNext([d.id]); if (n) startScene(n, mode, pickNext); },
     },
   });
 }
 const totalDue = () => Store.dueIds().length + Store.dueSceneIds().length;
 
 function recallItems(ids, { free = false, mode = null } = {}) {
-  return ids.map((id, i) => ({ type: 'recall', phrase: PHRASE_BY_ID[id], key: 'recall:' + id, free, mode: mode || (i % 3 === 2 ? 'write' : 'speak') }));
+  const m = mode || studyMode();
+  return ids.map((id) => ({ type: 'recall', phrase: PHRASE_BY_ID[id], key: 'recall:' + id, free, mode: m }));
 }
 function startRecallDue() {
   const scenes = Store.dueSceneIds().slice(0, 3).map((id) => sceneItem(SCENE_BY_ID[id], true));

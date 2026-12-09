@@ -49,14 +49,16 @@ Ex.scene = {
   render(item, ctx) {
     const d = item.scene;
     const review = !!item.review;
+    const mode = item.mode || 'speak';
     const lines = sceneLines(d);
     const V = sceneVoices(d);
     const isNew = !Store.state.cards[d.id];
-    const STEPS = ['Escuchar', 'Repetir', 'Tu parte', 'Cambia de papel'];
+    const STEPS = mode === 'write' ? ['Leer', 'Escribir'] : ['Escuchar', 'Repetir', 'Tu parte', 'Cambia de papel'];
     let step = review ? 2 : 0;
     let tok = 0;                 // invalida bucles de audio al cambiar de paso
     let totalReps = 0;
     const results = {};          // role -> { ok, total }
+    if (mode === 'write') results.B = { ok: 0, total: lines.filter((l) => l.sp === 'B').length };
     const alive = (t) => t === tok && ctx.stage.isConnected;
     const playLine = (i, slow = false) => Speech.say(lines[i].en, { ...V[lines[i].sp], slow });
 
@@ -82,7 +84,7 @@ Ex.scene = {
           <button class="audio-btn" id="sc-slow" type="button">${icon('gauge')}<span>Lento</span></button>
           <button class="audio-btn" id="sc-es" type="button">${icon('eye')}<span>Ocultar traducción</span></button>
         </div>
-        <p class="prompt">Tus líneas están a la derecha. Toca cualquier línea para verla palabra por palabra.</p>
+        <p class="prompt">${mode === 'write' ? 'Lee el diálogo y su traducción. El audio es opcional; después practicarás escribiendo.' : 'Tus líneas están a la derecha. Toca cualquier línea para verla palabra por palabra.'}</p>
         <div class="scene-chat show-es">
           ${lines.map((l, i) => bubbleHtml(d, l, i, { extra: `${l.note ? `<div class="t-note">${icon('bulb', 'sm')}<span>${esc(l.note)}</span></div>` : ''}<div class="t-words"></div>` })).join('')}
         </div>`;
@@ -95,7 +97,7 @@ Ex.scene = {
           if (box.innerHTML) { box.innerHTML = ''; return; }
           box.innerHTML = breakdownHtml({ en: lines[i].en });
           wireChunks(box, { en: lines[i].en });
-          playLine(i);
+          if (mode !== 'write') playLine(i);
         };
       });
       const playAll = async (slow) => {
@@ -115,10 +117,10 @@ Ex.scene = {
         const on = chat.classList.toggle('show-es');
         e.currentTarget.querySelector('span').textContent = on ? 'Ocultar traducción' : 'Mostrar traducción';
       };
-      if (Store.state.settings.autoplay) setTimeout(() => playAll(false), 400);
+      if (mode !== 'write' && Store.state.settings.autoplay) setTimeout(() => playAll(false), 400);
       const buttons = [];
       if (isNew) buttons.push({ label: `${icon('check', 'sm')} Ya me la sé`, kind: 'ghost', primary: false, onClick: () => { tok++; Speech.stop(); Store.markKnown(d.id); toast('Conversación marcada como conocida'); ctx.done({ known: true }); } });
-      buttons.push({ label: `Empezar a repetir ${icon('arrow', 'sm')}`, primary: true, onClick: () => go(1) });
+      buttons.push({ label: `${mode === 'write' ? 'Empezar a escribir' : 'Empezar a repetir'} ${icon('arrow', 'sm')}`, primary: true, onClick: () => go(1) });
       ctx.foot({ buttons });
     }
 
@@ -126,6 +128,7 @@ Ex.scene = {
     let li = 0;
     function stepRepeat() {
       const l = lines[li];
+      if (mode === 'write') return writeLine(l);
       const need = l.sp === 'B' ? 3 : 1;
       let count = 0, busy = false, manual = !Speech.canListen;
       const prev = li > 0 ? bubbleHtml(d, lines[li - 1], li - 1, { es: false, cls: 'faded' }) : '';
@@ -206,6 +209,53 @@ Ex.scene = {
       if (Store.state.settings.autoplay) setTimeout(() => { if (ctx.stage.isConnected) playLine(li); }, 350);
     }
 
+    function writeLine(l) {
+      const isLast = li === lines.length - 1;
+      ctx.stage.innerHTML = `
+        ${stepper()}${head()}
+        <p class="prompt">Línea <b>${li + 1}</b> de ${lines.length} · escribe la frase en inglés sin hablar.</p>
+        <div class="line-card ${l.sp === 'B' ? 'mine' : ''}">
+          <div class="t-who">${esc(whoName(d, l.sp))}</div>
+          <div class="phrase-es">${esc(l.es)}</div>
+          ${l.note ? `<div class="callout">${icon('bulb')}<span>${esc(l.note)}</span></div>` : ''}
+        </div>
+        <input class="dict-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Escribe la frase en inglés…">
+        <div class="write-rep-result"></div>`;
+      const input = $('.dict-input', ctx.stage);
+      setTimeout(() => input.focus(), 50);
+      const advance = (correct) => {
+        if (l.sp === 'B' && correct) results.B.ok++;
+        if (correct) totalReps++;
+        if (isLast) finish();
+        else { li++; tok++; stepRepeat(); }
+      };
+      const check = () => {
+        if (input.disabled) return;
+        const value = input.value.trim();
+        const comparison = Text.compare(l.en, value, { mode: 'write' });
+        const passed = comparison.score >= 0.85;
+        input.disabled = true;
+        $('.write-rep-result', ctx.stage).innerHTML = `
+          <div class="answer-card compact">
+            <div class="label">Respuesta correcta</div>
+            <div class="aligned">${comparison.html}</div>
+            ${value ? `<div class="you-wrote">Tu respuesta: ${esc(value)}</div>` : ''}
+          </div>`;
+        ctx.foot({
+          state: passed ? 'ok' : 'bad',
+          msg: `${passed ? icon('check') : icon('x')}<span>${passed ? 'Respuesta correcta.' : `${Math.round(comparison.score * 100)}% · revisa la frase y vuelve a intentarlo.`}</span>`,
+          buttons: [
+            ...(!passed ? [{ label: 'Intentar de nuevo', kind: 'secondary', primary: false, onClick: () => { input.disabled = false; input.value = ''; $('.write-rep-result', ctx.stage).innerHTML = ''; input.focus(); ctx.foot({ buttons: [{ label: 'Comprobar', primary: true, onClick: check }] }); } }] : []),
+            { label: passed ? (isLast ? 'Terminar lección' : 'Siguiente línea') : 'Ver respuesta y seguir', primary: true, onClick: () => advance(passed) },
+          ],
+        });
+      };
+      ctx.foot({ buttons: [
+        { label: 'Saltar línea', kind: 'ghost', primary: false, onClick: () => advance(false) },
+        { label: 'Comprobar', primary: true, onClick: check },
+      ] });
+    }
+
     /* ---------- 3/4. Actuar un papel de memoria ---------- */
     function stepAct(role) {
       const t = ++tok;
@@ -216,8 +266,8 @@ Ex.scene = {
         ${stepper()}
         ${review ? `${exLabel('brain', 'Repaso de conversación')}${head()}` : ''}
         <p class="prompt">${role === 'B'
-          ? `${esc(d.speakers.A)} habla. Cuando sea tu turno, verás tu línea en español: <b>dila en inglés de memoria</b>.`
-          : `Ahora eres <b>${esc(d.speakers.A)}</b>. Di sus líneas de memoria; la app hace tu papel.`}</p>
+          ? `${esc(d.speakers.A)} ${mode === 'write' ? 'aparece en el diálogo' : 'habla'}. Cuando sea tu turno, verás tu línea en español: <b>${mode === 'write' ? 'escríbela' : 'dila'} en inglés de memoria</b>.`
+          : `Ahora eres <b>${esc(d.speakers.A)}</b>. ${mode === 'write' ? 'Escribe' : 'Di'} sus líneas de memoria; la app hace tu papel.`}</p>
         <div class="scene-chat act"></div>
         <div class="turn-zone"></div>`;
       const chat = $('.scene-chat', ctx.stage);
@@ -233,9 +283,9 @@ Ex.scene = {
             chat.insertAdjacentHTML('beforeend', bubbleHtml(d, l, i, { es: false }));
             wirePlay(chat);
             scrollDown();
-            await playLine(i);
+            if (mode !== 'write') await playLine(i);
             if (!alive(t)) return;
-            await wait(300);
+            if (mode !== 'write') await wait(300);
             i++;
           } else {
             await myTurn(l, i);
@@ -247,6 +297,7 @@ Ex.scene = {
       }
 
       function myTurn(l, idx) {
+        if (mode === 'write') return myWrittenTurn(l, idx);
         return new Promise((resolve) => {
           chat.insertAdjacentHTML('beforeend', bubbleHtml(d, l, idx, { en: false, cls: 'my-turn' }));
           const bubble = chat.lastElementChild;
@@ -285,7 +336,7 @@ Ex.scene = {
             if (good && tries === 1 && !hint) res.ok++;
             fill(good);
             zone.innerHTML = '';
-            await playLine(idx);
+            if (mode !== 'write') await playLine(idx);
             resolve();
           };
           async function attempt() {
@@ -331,10 +382,58 @@ Ex.scene = {
         });
       }
 
+      function myWrittenTurn(l, idx) {
+        return new Promise((resolve) => {
+          chat.insertAdjacentHTML('beforeend', bubbleHtml(d, l, idx, { en: false, cls: 'my-turn' }));
+          const bubble = chat.lastElementChild;
+          $('.play-btn', bubble).style.visibility = 'hidden';
+          zone.innerHTML = `
+            <div class="turn-card">
+              <div class="label">Tu turno · escribe en inglés</div>
+              <div class="phrase-en sm">${esc(l.es)}</div>
+              <input class="dict-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Escribe tu respuesta…">
+              <div class="write-rep-result"></div>
+            </div>`;
+          const input = $('.dict-input', zone);
+          const complete = (good) => {
+            if (good) res.ok++;
+            totalReps++;
+            bubble.classList.remove('my-turn');
+            bubble.classList.add(good ? 'said-ok' : 'said-miss');
+            $('.t-bubble', bubble).insertAdjacentHTML('beforeend', `<div class="t-en">${esc(l.en)}</div>`);
+            $('.play-btn', bubble).style.visibility = '';
+            wirePlay(bubble);
+            zone.innerHTML = '';
+            resolve();
+          };
+          const check = () => {
+            if (input.disabled) return;
+            const value = input.value.trim();
+            const comparison = Text.compare(l.en, value, { mode: 'write' });
+            const passed = comparison.score >= 0.85;
+            input.disabled = true;
+            $('.write-rep-result', zone).innerHTML = `<div class="answer-card compact"><div class="aligned">${comparison.html}</div>${value ? `<div class="you-wrote">Tu respuesta: ${esc(value)}</div>` : ''}</div>`;
+            ctx.foot({
+              state: passed ? 'ok' : 'bad',
+              msg: `${passed ? icon('check') : icon('x')}<span>${passed ? 'Respuesta correcta.' : `${Math.round(comparison.score * 100)}% · puedes volver a intentarlo.`}</span>`,
+              buttons: [
+                ...(!passed ? [{ label: 'Intentar de nuevo', kind: 'secondary', primary: false, onClick: () => { input.disabled = false; input.value = ''; $('.write-rep-result', zone).innerHTML = ''; input.focus(); ctx.foot({ buttons: [{ label: 'Comprobar', primary: true, onClick: check }] }); } }] : []),
+                { label: passed ? 'Continuar' : 'Ver respuesta', primary: true, onClick: () => complete(passed) },
+              ],
+            });
+          };
+          setTimeout(() => input.focus(), 50);
+          ctx.foot({ buttons: [
+            { label: 'Ver respuesta', kind: 'ghost', primary: false, onClick: () => { input.value = ''; check(); } },
+            { label: 'Comprobar', primary: true, onClick: check },
+          ] });
+        });
+      }
+
       function finishAct() {
         zone.innerHTML = '';
         const pct = res.total ? Math.round((res.ok / res.total) * 100) : 100;
-        chat.insertAdjacentHTML('beforeend', `<div class="act-summary"><div class="score ${scoreClass(res.ok / (res.total || 1))}">${res.ok} / ${res.total}</div><span>líneas dichas de memoria a la primera (${pct}%)</span></div>`);
+        chat.insertAdjacentHTML('beforeend', `<div class="act-summary"><div class="score ${scoreClass(res.ok / (res.total || 1))}">${res.ok} / ${res.total}</div><span>líneas ${mode === 'write' ? 'escritas' : 'dichas'} de memoria a la primera (${pct}%)</span></div>`);
         scrollDown();
         if (review) {
           const sug = pct >= 90 ? 3 : pct >= 60 ? 2 : 0;
