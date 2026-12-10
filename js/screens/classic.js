@@ -17,30 +17,6 @@ function classicUnitCard(unit) {
     </a></li>`;
 }
 
-function classicResumeCard(levelId) {
-  const level = CLASSIC_LEVEL_BY_ID[levelId];
-  const next = classicNext(levelId);
-  if (!next) {
-    return `<section class="card resume">
-      <p class="eyebrow">${esc(level.title)}</p>
-      <h2 class="resume-title">¡Aprobaste todas las unidades de este nivel!</h2>
-      <p class="muted">Sigue con el siguiente nivel o repasa la teoría cuando quieras.</p>
-    </section>`;
-  }
-  const { unit, step } = next;
-  const p = classicProgress(unit);
-  return `<section class="card resume">
-    <p class="eyebrow">Continúa donde te quedaste</p>
-    <p class="resume-meta">${esc(level.title)} · Unidad ${unit.n} de ${level.units.length}</p>
-    <h2 class="resume-title">${step === 'theory' ? 'Teoría' : 'Práctica'}: ${esc(unit.title)}</h2>
-    <div class="resume-bar"><div class="bar"><div style="width:${pctText(p.pct)}"></div></div><span>${pctText(p.pct)} de la unidad</span></div>
-    <div class="row-btns">
-      <button class="btn primary lg" id="resume-go" type="button">${icon(step === 'theory' ? 'bookOpen' : 'pen', 'sm')} ${step === 'theory' ? 'Estudiar la teoría' : 'Hacer la práctica'}</button>
-      <a class="btn secondary lg" href="#classic/${unit.id}">Ver la unidad</a>
-    </div>
-  </section>`;
-}
-
 function wireClassicResume(levelId) {
   const next = classicNext(levelId);
   if (!next || !$('#resume-go')) return;
@@ -70,7 +46,7 @@ function renderClassicUnit(unit) {
     { n: 3, kind: 'Vocabulario', icon: 'layers', title: esc(unit.vocab), meta: `${plural(p.vocabTotal, 'palabra', 'palabras')} · ${p.vocabDone} aprendidas`, done: p.vocabTotal > 0 && p.vocabDone === p.vocabTotal, action: `<button class="btn secondary sm" id="cl-vocab" type="button">${p.vocabDone ? 'Continuar' : 'Empezar'}</button>`, prog: p.vocabTotal ? p.vocabDone / p.vocabTotal : 0 },
   ];
   $('#app').innerHTML = `
-    <a class="back-link" href="#home">${icon('arrowLeft', 'sm')} Mi curso</a>
+    <a class="back-link" href="#classic">${icon('arrowLeft', 'sm')} Curso clásico</a>
     ${pageHead(esc(unit.title), esc(unit.goal), `Curso clásico · ${esc(unit.level.title)} · Unidad ${unit.n}`, studyModeSwitch())}
 
     <section class="card unit-summary">
@@ -141,9 +117,10 @@ function renderClassicTheory(unit) {
 }
 
 function renderClassic(sub = '') {
+  if (!sub) { renderClassicHome(); return; }
   const [unitId, page] = sub.split('/');
   const unit = CLASSIC_UNIT_BY_ID[unitId];
-  if (!unit) { location.hash = '#home'; return; }
+  if (!unit) { renderClassicHome(); return; }
   if (page === 'teoria') renderClassicTheory(unit);
   else renderClassicUnit(unit);
 }

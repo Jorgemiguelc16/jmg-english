@@ -2,15 +2,17 @@
 /* Punto de entrada: rutas de la app y arranque. */
 
 const App = {
-  routes: { home: renderHome, library: renderLibrary, course: renderCourse, classic: renderClassic, reading: renderReading, vocab: renderVocab, translate: renderTranslate, add: renderAdd, practice: renderPractice, settings: renderSettings },
+  routes: { home: renderHome, practical: renderPracticalHome, resources: renderResources, library: renderLibrary, course: renderCourse, classic: renderClassic, reading: renderReading, vocab: renderVocab, translate: renderTranslate, add: renderAdd, practice: renderPractice, settings: renderSettings },
   render() {
     Speech.stop();   // al cambiar de pantalla se corta el audio
     let [route, ...rest] = (location.hash || '#home').slice(1).split('/');
     const sub = rest.length ? rest.join('/') : undefined;
     if (!App.routes[route]) route = 'home';
     const sidebar = $('#sidebar');
-    if (!Store.state.onboarded) { sidebar.classList.add('hidden'); renderWelcome(); return; }
+    const topbar = $('#topbar');
+    if (!Store.state.onboarded) { sidebar.classList.add('hidden'); topbar.classList.add('hidden'); renderWelcome(); return; }
     sidebar.classList.remove('hidden');
+    topbar.classList.remove('hidden');
     renderSidebar(route);
     App.routes[route](sub);
     $('#app').insertAdjacentHTML('afterbegin', offlineNotice());

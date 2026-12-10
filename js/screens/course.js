@@ -30,7 +30,7 @@ function renderUnit(unit) {
   const p = unitProgress(unit);
   const next = nextLessonIn(unit);
   $('#app').innerHTML = `
-    <a class="back-link" href="#home">${icon('arrowLeft', 'sm')} Mi curso</a>
+    <a class="back-link" href="#practical">${icon('arrowLeft', 'sm')} Curso práctico</a>
     ${pageHead(esc(unit.title), esc(unit.desc), `${esc(unit.level.title)} · Unidad ${unit.n}`, studyModeSwitch())}
 
     <section class="card unit-summary">
@@ -161,7 +161,7 @@ function renderLesson(unit, lesson) {
 function renderCourse(sub = '') {
   const [unitId, lessonN] = sub.split('/');
   const unit = UNIT_BY_ID[unitId];
-  if (!unit) { location.hash = '#home'; return; }
+  if (!unit) { location.hash = '#practical'; return; }
   const lesson = lessonN && unit.lessons[Number(lessonN) - 1];
   if (lesson) renderLesson(unit, lesson);
   else renderUnit(unit);

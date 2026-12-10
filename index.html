@@ -23,6 +23,7 @@
   <link rel="stylesheet" href="css/reading.css">
   <link rel="stylesheet" href="css/course.css">
   <link rel="stylesheet" href="css/classic.css">
+  <link rel="stylesheet" href="css/shell.css">
   <!-- Fotos del carrusel: se guardan para usar la app sin internet -->
   <link rel="prefetch" href="assets/img/estudiar-juntos.jpg">
   <link rel="prefetch" href="assets/img/tomar-apuntes.jpg">
@@ -33,14 +34,13 @@
 <body>
   <div class="layout">
     <aside class="sidebar" id="sidebar">
-      <a class="brand" href="#home">
-        <span class="brand-mark">J</span>
-        <span class="brand-name">JMG English<small>Curso de inglés</small></span>
-      </a>
+      <a class="brand" href="#home" title="JMG English"><span class="brand-mark">J</span></a>
       <nav class="nav" id="nav" aria-label="Principal"></nav>
-      <div class="side-foot" id="side-foot"></div>
     </aside>
-    <main id="app" class="main"></main>
+    <div class="main-wrap">
+      <header class="topbar" id="topbar"></header>
+      <main id="app" class="main"></main>
+    </div>
   </div>
 
   <div id="session" class="session hidden"></div>
@@ -64,6 +64,7 @@
   <script src="js/data/classic/a2.js"></script>
   <script src="js/data/classic/b1.js"></script>
   <script src="js/data/classic/b2.js"></script>
+  <script src="js/data/classic/examples.js"></script>
   <script src="js/data/scenes.js"></script>
   <!-- Núcleo: utilidades, progreso, texto y voz -->
   <script src="js/core/util.js"></script>
@@ -90,6 +91,7 @@
   <script src="js/screens/home.js"></script>
   <script src="js/screens/course.js"></script>
   <script src="js/screens/classic.js"></script>
+  <script src="js/screens/courses.js"></script>
   <script src="js/screens/library.js"></script>
   <script src="js/screens/reading.js"></script>
   <script src="js/screens/vocabulary.js"></script>

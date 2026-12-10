@@ -11,6 +11,9 @@ CLASSIC.forEach((level) => {
     unit.n = i + 1;
     unit.level = level;
     CLASSIC_UNIT_BY_ID[unit.id] = unit;
+    // Ejemplos extra (js/data/classic/examples.js), sección por sección
+    const extra = CLASSIC_EXTRA_EXAMPLES[unit.id] || [];
+    unit.theory.forEach((sec, k) => { if (extra[k] && extra[k].length) sec.ex = (sec.ex || []).concat(extra[k]); });
   });
 });
 

@@ -3,16 +3,24 @@
 
 const learnedIn = (col) => col.items.filter((p) => Store.state.cards[p.id]).length;
 
-// short = nombre corto para la barra inferior del celular; group = sección del menú lateral
+/*
+  Menú lateral delgado (solo íconos con nombre corto).
+  m: aparece en la barra inferior del celular. sep: línea separadora antes del ítem.
+*/
 const NAV = [
-  { id: 'home', icon: 'home', label: 'Mi curso', short: 'Curso', group: 'Curso' },
-  { id: 'reading', icon: 'bookOpen', label: 'Lectura', short: 'Leer', group: 'Recursos' },
-  { id: 'vocab', icon: 'layers', label: 'Vocabulario', short: 'Palabras', group: 'Recursos' },
-  { id: 'library', icon: 'book', label: 'Frases y diálogos', short: 'Frases', group: 'Recursos' },
-  { id: 'translate', icon: 'languages', label: 'Traductor', short: 'Traducir', group: 'Recursos' },
-  { id: 'practice', icon: 'target', label: 'Práctica libre', short: 'Práctica', group: 'Práctica' },
-  { id: 'settings', icon: 'sliders', label: 'Ajustes', short: 'Ajustes', group: 'Cuenta' },
+  { id: 'home', icon: 'home', label: 'Inicio', title: 'Inicio', m: true },
+  { id: 'classic', icon: 'graduation', label: 'Clásico', title: 'Curso clásico: teoría y práctica', m: true },
+  { id: 'practical', icon: 'chat', label: 'Práctico', title: 'Curso práctico: frases y conversaciones', m: true },
+  { id: 'reading', icon: 'bookOpen', label: 'Lectura', title: 'Lectura', sep: true },
+  { id: 'vocab', icon: 'layers', label: 'Palabras', title: 'Vocabulario' },
+  { id: 'library', icon: 'book', label: 'Frases', title: 'Frases y diálogos' },
+  { id: 'translate', icon: 'languages', label: 'Traducir', title: 'Traductor' },
+  { id: 'practice', icon: 'target', label: 'Práctica', title: 'Práctica libre' },
+  { id: 'resources', icon: 'grid', label: 'Recursos', title: 'Recursos', m: true, mobileOnly: true },
+  { id: 'settings', icon: 'sliders', label: 'Ajustes', title: 'Ajustes', m: true, bottom: true },
 ];
+const RESOURCE_ROUTES = ['reading', 'vocab', 'library', 'translate', 'practice', 'add', 'resources'];
+const DAILY_GOAL = 5;   // ejercicios para cumplir la meta del día
 
 /* Interruptor general Hablar / Escribir */
 function studyModeSwitch() {
@@ -69,18 +77,26 @@ function statusInfo(p) {
   return Store.status(p.id) === 'mastered' ? ['Dominada', 'ok'] : ['Memorizada', 'accent'];
 }
 
+function goalRing(pct, size = 30) {
+  const c = 2 * Math.PI * 15;
+  return `<svg class="ring" viewBox="0 0 36 36" width="${size}" height="${size}" aria-hidden="true"><circle class="ring-bg" cx="18" cy="18" r="15"/><circle class="ring-fg" cx="18" cy="18" r="15" stroke-dasharray="${(pct * c).toFixed(1)} ${c.toFixed(1)}"/></svg>`;
+}
+
 function renderSidebar(route) {
-  const active = route === 'course' || route === 'classic' ? 'home' : route;
-  let group = '';
-  $('#nav').innerHTML = NAV.map((n) => {
-    const head = n.group !== group ? `<span class="nav-group">${n.group}</span>` : '';
-    group = n.group;
-    return `${head}<a class="nav-item${n.id === active ? ' active' : ''}" href="#${n.id}">${icon(n.icon)}<span class="nav-long">${n.label}</span><span class="nav-short">${n.short}</span></a>`;
-  }).join('');
+  const active = route === 'course' ? 'practical' : route;
+  const item = (n) => {
+    const on = n.id === active || (n.mobileOnly && RESOURCE_ROUTES.includes(active));
+    return `${n.sep ? '<span class="nav-sep"></span>' : ''}<a class="nav-item${on ? ' active' : ''}${n.m ? ' m' : ''}${n.mobileOnly ? ' mobile-only' : ''}${n.bottom ? ' bottom' : ''}" href="#${n.id}" title="${n.title}" aria-label="${n.title}">${icon(n.icon)}<span>${n.label}</span></a>`;
+  };
+  $('#nav').innerHTML = NAV.map(item).join('');
   const sv = Store.streakView();
-  const lv = Store.levelInfo();
-  $('#side-foot').innerHTML = `
-    <div class="side-mode"><span>Modo de estudio</span>${studyModeSwitch()}</div>
-    <div class="mini-stat${sv.status === 'done' ? ' lit' : ''}">${icon('flame')}<div><b>${plural(sv.count, 'día', 'días')}</b><span>Racha actual</span></div></div>
-    <div class="mini-stat">${icon('star')}<div class="grow"><b>Nivel ${lv.level}</b><span>${lv.title}</span><div class="bar" style="margin-top:6px"><div style="width:${Math.round(lv.pct * 100)}%"></div></div></div></div>`;
+  const td = Store.todayRec();
+  const goal = Math.min(1, (td.ex || 0) / DAILY_GOAL);
+  $('#topbar').innerHTML = `
+    <a class="tb-brand" href="#home"><span class="brand-mark">J</span><span>JMG English</span></a>
+    <div class="tb-right">
+      <span class="chip${sv.status === 'done' ? ' lit' : ''}" title="Racha: días seguidos estudiando">${icon('flame', 'sm')}<b>${sv.count}</b><span class="chip-l">${sv.count === 1 ? 'día' : 'días'}</span></span>
+      <span class="chip goal" title="Meta de hoy: ${DAILY_GOAL} ejercicios">${goalRing(goal, 22)}<b>${Math.min(td.ex || 0, DAILY_GOAL)}/${DAILY_GOAL}</b><span class="chip-l">hoy</span></span>
+      ${studyModeSwitch()}
+    </div>`;
 }

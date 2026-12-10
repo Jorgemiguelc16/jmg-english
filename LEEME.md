@@ -31,9 +31,13 @@ Para pasar tu progreso de uno a otro (o a tu celular): **Ajustes → Datos → D
 
 ## Cómo usarla: dos cursos
 
-**Mi curso** es la pantalla principal. Arriba hay un carrusel de fotos y debajo eliges el curso:
+**Inicio** muestra tu meta del día, el carrusel de fotos, los dos cursos y lo de hoy (palabras, lectura y consejo). Cada curso se abre en **su propia página** desde el menú (**Clásico** y **Práctico**) o desde su tarjeta en Inicio, con su avance y su botón para continuar.
 
-- **Curso clásico** (teoría y práctica, como un libro): niveles **A1, A2, B1 y B2**, con 24 unidades de gramática. Cada unidad tiene **Teoría** (explicación en español, tablas, ejemplos con audio y errores comunes), **Práctica** (10 ejercicios: elegir, completar, ordenar, traducir y corregir el error; se aprueba con 70 %) y **Vocabulario**. Si ya dominas una unidad, haz la **Prueba rápida**: con 4 de 5 correctas queda aprobada.
+El menú de la izquierda es una barra delgada de íconos. La barra de arriba muestra tu racha, tu meta de hoy y el modo de estudio (Hablar · Escribir · Elegir). En el celular, el menú de abajo tiene Inicio, Clásico, Práctico, Recursos y Ajustes.
+
+Los cursos son:
+
+- **Curso clásico** (teoría y práctica, como un libro): niveles **A1, A2, B1 y B2**, con 24 unidades de gramática. Cada unidad tiene **Teoría** (explicación en español, tablas, más de 300 ejemplos con audio y errores comunes), **Práctica** (10 ejercicios: elegir, completar, ordenar, traducir y corregir el error; se aprueba con 70 %) y **Vocabulario**. Si ya dominas una unidad, haz la **Prueba rápida**: con 4 de 5 correctas queda aprobada.
 - **Curso práctico** (tu método): frases, conversaciones y repetición, como se explica abajo.
 
 En modo **Hablar**, los ejercicios escritos del curso clásico también se pueden responder con la voz (botón **Decirlo**).
@@ -102,7 +106,7 @@ Lo más fácil es usar **Traducir** o **Agregar** dentro de la app. Si prefieres
 |---|---|
 | `index.html` | Página principal. Carga los archivos en orden |
 | `css/` | Diseño, un archivo por parte de la app. `responsive.css` va siempre al final |
-| `js/data/classic/` | **Curso clásico**: teoría y ejercicios de A1, A2, B1 y B2 (un archivo por nivel) |
+| `js/data/classic/` | **Curso clásico**: teoría y ejercicios de A1, A2, B1 y B2 (un archivo por nivel) y ejemplos extra (`examples.js`) |
 | `js/data/` | **Contenido**: temas, diálogos, consejos, películas, palabras, vocabulario por temas, preguntas/respuestas/emergencias (`phrasebook.js`), plan del curso (`course.js`), lecturas, británico, glosario y conversaciones |
 | `js/core/` | Base: utilidades, íconos, progreso (`store.js`), comparar respuestas (`text.js`), voz y micrófono (`speech.js`) y traductor con y sin internet (`translator.js`) |
 | `js/exercises/` | Ejercicios: práctica (`practice.js`), memorizar (`memorize.js`) y conversaciones (`scene.js`) |
