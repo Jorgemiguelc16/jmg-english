@@ -100,6 +100,38 @@ const COURSE = [
           { type: 'scenes', ids: ['s-45', 's-46', 's-47', 's-48'] },
           { type: 'review' },
         ] },
+      { title: 'Viajes y hoteles', desc: 'Moverte en el aeropuerto, registrarte en un hotel y pedir ayuda de viaje.',
+        lessons: [
+          { type: 'vocab', cats: ['Viajes y hotel'] },
+          { type: 'phrases', col: INT, cats: ['Viajes y hoteles'] },
+          { type: 'reading', id: 'rd-18' },
+          { type: 'scenes', ids: ['s-50', 's-51'] },
+          { type: 'review' },
+        ] },
+      { title: 'Restaurantes y compras', desc: 'Pedir en un restaurante, hacer cambios en una tienda y pagar.',
+        lessons: [
+          { type: 'vocab', cats: ['En el restaurante'] },
+          { type: 'phrases', col: INT, cats: ['Restaurantes y comida'] },
+          { type: 'phrases', col: INT, cats: ['Compras y servicios'] },
+          { type: 'reading', id: 'rd-17' },
+          { type: 'scenes', ids: ['s-49', 's-52'] },
+          { type: 'review' },
+        ] },
+      { title: 'Salud y bienestar', desc: 'Explicar cómo te sientes, ir al médico y hablar de deporte y tiempo libre.',
+        lessons: [
+          { type: 'vocab', cats: ['Deportes y tiempo libre'] },
+          { type: 'phrases', col: INT, cats: ['Salud y médico'] },
+          { type: 'reading', id: 'rd-16' },
+          { type: 'review' },
+        ] },
+      { title: 'Vida profesional', desc: 'Pedir un aumento, hacer llamadas de trabajo y describir cómo eres.',
+        lessons: [
+          { type: 'vocab', cats: ['Personalidad'] },
+          { type: 'vocab', cats: ['Phrasal verbs'] },
+          { type: 'reading', id: 'rd-13' },
+          { type: 'scenes', ids: ['s-55', 's-56'] },
+          { type: 'review' },
+        ] },
     ],
   },
   {
@@ -170,6 +202,20 @@ const COURSE = [
           { type: 'scenes', ids: ['s-38', 's-40'] },
           { type: 'review' },
         ] },
+      { title: 'Viajar y comer como nativo', desc: 'Expresiones naturales para viajes, hoteles y restaurantes.',
+        lessons: [
+          { type: 'phrases', col: ADV, cats: ['Viajes y hoteles'] },
+          { type: 'phrases', col: ADV, cats: ['Restaurantes y comida'] },
+          { type: 'scenes', ids: ['s-53'] },
+          { type: 'review' },
+        ] },
+      { title: 'Compras, servicios y salud', desc: 'Regatear, reclamar un servicio y hablar de tu salud con naturalidad.',
+        lessons: [
+          { type: 'phrases', col: ADV, cats: ['Compras y servicios'] },
+          { type: 'phrases', col: ADV, cats: ['Salud y médico'] },
+          { type: 'reading', id: 'rd-20' },
+          { type: 'review' },
+        ] },
     ],
   },
   {
@@ -215,6 +261,15 @@ const COURSE = [
           { type: 'scenes', ids: ['s-22', 's-23', 's-25', 's-27'] },
           { type: 'review' },
         ] },
+      { title: 'Ocio, series y citas', desc: 'Hablar de tus series, tu música, tus planes y conocer a alguien.',
+        lessons: [
+          { type: 'vocab', cats: ['Música, cine y series'] },
+          { type: 'reading', id: 'rd-14' },
+          { type: 'reading', id: 'rd-15' },
+          { type: 'reading', id: 'rd-19' },
+          { type: 'scenes', ids: ['s-54'] },
+          { type: 'review' },
+        ] },
     ],
   },
 ];
@@ -229,6 +284,8 @@ COURSE.forEach((level) => {
     unit.n = i + 1;
     unit.level = level;
     UNIT_BY_ID[unit.id] = unit;
+    const reviewAt = unit.lessons.findIndex((l) => l.type === 'review');
+    if (unit.lessons.some((l) => l.type === 'vocab' || l.type === 'phrases') && reviewAt >= 0) unit.lessons.splice(reviewAt, 0, { type: 'match' });
     unit.lessons.forEach((lesson, k) => { lesson.n = k + 1; lesson.unit = unit; });
   });
 });

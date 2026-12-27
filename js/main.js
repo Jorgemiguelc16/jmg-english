@@ -2,7 +2,7 @@
 /* Punto de entrada: rutas de la app y arranque. */
 
 const App = {
-  routes: { home: renderHome, practical: renderPracticalHome, resources: renderResources, library: renderLibrary, course: renderCourse, classic: renderClassic, reading: renderReading, vocab: renderVocab, translate: renderTranslate, add: renderAdd, practice: renderPractice, settings: renderSettings },
+  routes: { home: renderHome, path: renderPath, placement: renderPlacement, write: renderWrite, certificate: renderCertificate, practical: renderPracticalHome, resources: renderResources, match: renderMatch, listen: renderListen, mistakes: renderMistakes, library: renderLibrary, course: renderCourse, classic: renderClassic, reading: renderReading, vocab: renderVocab, translate: renderTranslate, add: renderAdd, practice: renderPractice, settings: renderSettings },
   render() {
     Speech.stop();   // al cambiar de pantalla se corta el audio
     let [route, ...rest] = (location.hash || '#home').slice(1).split('/');

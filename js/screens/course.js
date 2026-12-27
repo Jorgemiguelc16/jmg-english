@@ -9,6 +9,7 @@ function lessonMeta(lesson, p) {
     const r = READING_BY_ID[lesson.id];
     return `${r.titleEs} · ${readingSentences(r).length} oraciones${p.reads ? ` · leída ${plural(p.reads, 'vez', 'veces')}` : ''}`;
   }
+  if (lesson.type === 'match') return 'Une palabras y frases de la unidad con su significado · 10 pares por ronda.';
   return p.available ? 'Repasa de memoria todo lo que aprendiste en la unidad.' : 'Disponible cuando aprendas algo de esta unidad.';
 }
 
@@ -18,6 +19,7 @@ function lessonButton(lesson, p, isNext) {
     return `<button class="btn ${isNext ? 'primary' : 'secondary'} sm" data-lesson="${lesson.n}" type="button">${p.complete ? 'Repasar otra vez' : 'Repasar'}</button>`;
   }
   if (lesson.type === 'reading') return `<button class="btn ${isNext ? 'primary' : 'secondary'} sm" data-lesson="${lesson.n}" type="button">${p.complete ? 'Leer otra vez' : 'Leer'}</button>`;
+  if (lesson.type === 'match') return `<button class="btn ${isNext ? 'primary' : 'secondary'} sm" data-lesson="${lesson.n}" type="button">${p.complete ? 'Otra ronda' : 'Relacionar'}</button>`;
   const label = p.complete ? 'Practicar' : p.done ? 'Continuar' : 'Empezar';
   return `<button class="btn ${isNext ? 'primary' : 'secondary'} sm" data-lesson="${lesson.n}" type="button">${label}</button>`;
 }
@@ -43,7 +45,7 @@ function renderUnit(unit) {
       ${unit.lessons.map((lesson) => {
         const lp = lessonProgress(lesson);
         const type = LESSON_TYPES[lesson.type];
-        const clickable = lesson.type !== 'review';
+        const clickable = lesson.type !== 'review' && lesson.type !== 'match';
         return `<li class="lesson-row${lp.complete ? ' complete' : ''}${lesson === next ? ' next' : ''}">
           <span class="lesson-n">${lp.complete ? icon('check', 'sm') : lesson.n}</span>
           <div class="grow">
@@ -114,7 +116,7 @@ function renderLesson(unit, lesson) {
     renderReader(READING_BY_ID[lesson.id], { back: `#course/${unit.id}`, backLabel: `Unidad ${unit.n}: ${unit.title}`, eyebrow });
     return;
   }
-  if (lesson.type === 'review') { renderUnit(unit); return; }
+  if (lesson.type === 'review' || lesson.type === 'match') { renderUnit(unit); return; }
   const items = lessonItems(lesson);
   const p = lessonProgress(lesson);
   const pick = (skip = []) => items.find((x) => !isLearnedItem(x) && !skip.includes(x.id)) || null;

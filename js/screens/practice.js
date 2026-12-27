@@ -5,6 +5,7 @@ function renderPractice() {
   const due = totalDue();
   const learned = Store.learnedIds().length;
   const memory = [
+    { id: 'mistakes', icon: 'repeat', title: 'Mis errores', desc: mistakeList().length ? plural(mistakeList().length, 'ejercicio para repasar', 'ejercicios para repasar') : 'No tienes errores pendientes', disabled: !mistakeList().length, run: () => startMistakes() },
     { id: 'due', icon: 'brain', title: 'Repaso de memoria', desc: due ? plural(due, 'frase pendiente', 'frases pendientes') : 'No hay repasos pendientes', disabled: !due, run: startRecallDue },
     { id: 'say', icon: 'mic', title: 'Repetir de memoria', desc: studyMode() !== 'speak' ? 'Disponible en modo Hablar' : learned ? '10 frases memorizadas al azar, en voz alta' : 'Primero memoriza alguna frase', disabled: !learned || studyMode() !== 'speak', run: () => startRecallFree('speak') },
     { id: 'match', icon: 'grid', title: 'Relacionar columnas', desc: learned >= 4 ? 'Une 10 palabras o frases que ya aprendiste con su significado' : 'Une 10 palabras con su significado', run: () => startMatch(learned >= 4 ? Store.learnedIds().map((id) => PHRASE_BY_ID[id]) : WORDS, 'Relacionar columnas') },

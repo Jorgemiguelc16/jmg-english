@@ -41,7 +41,7 @@ const Store = (() => {
       dialogs: {},  // dialogId -> { best, date }
       reads: {},    // lecturaId -> { count, last }
       course: { kind: 'classic', level: 'int', reviews: {} },  // curso elegido, nivel y repasos de unidad hechos
-      classic: { level: 'a1', units: {} },  // curso clásico: teoría leída y práctica aprobada por unidad
+      classic: { level: 'starter', units: {} },  // curso clásico: teoría leída y práctica aprobada por unidad
       custom: [],   // frases propias: { id, en, es, src, chunks }
       memoCol: 'intermediate',
       memoSit: '',  // situación elegida en Intermedio / Avanzado

@@ -34,7 +34,7 @@ function renderClassicHome() {
     ${courseCover({
       kind: 'classic', img: 'assets/img/tomar-apuntes.jpg', kicker: 'Curso clásico', title: 'Teoría y práctica, como un libro',
       desc: 'Cada unidad explica la gramática en español, con tablas y ejemplos con audio, y la refuerza con ejercicios. Si ya dominas una unidad, apruébala con la prueba rápida.',
-      stats: [['4', 'niveles'], [String(units), 'unidades'], [String(examples), 'ejemplos'], [String(exercises), 'ejercicios']],
+      stats: [[String(CLASSIC.length), 'niveles'], [String(units), 'unidades'], [String(examples), 'ejemplos'], [String(exercises), 'ejercicios']],
       pct: classicOverall(),
       next: next ? `${level.name} · Unidad ${next.unit.n} · ${next.step === 'theory' ? 'Teoría' : 'Práctica'}: ${next.unit.title}` : `¡Aprobaste todo ${level.title}!`,
       cta: next ? (next.step === 'theory' ? 'Estudiar la teoría' : 'Hacer la práctica') : '',
@@ -88,6 +88,10 @@ function renderResources() {
   const items = [
     ['reading', 'bookOpen', 'Lectura', `${READINGS.length} textos para leer mientras los escuchas`],
     ['vocab', 'layers', 'Vocabulario', `${WORDS.length} palabras por temas y tus palabras guardadas`],
+    ['write', 'pen', 'Escritura guiada', `${WRITING_TASKS.length} textos para escribir, con frases útiles y un modelo`],
+    ['listen', 'headphones', 'Oído', 'Palabras parecidas, inglés hablado real y modo audio manos libres'],
+    ['mistakes', 'repeat', 'Mis errores', 'Lo que fallaste, para repasarlo hasta dominarlo'],
+    ['match', 'link', 'Relacionar', 'Une palabras, frases, preguntas y respuestas con su pareja'],
     ['library', 'book', 'Frases y diálogos', 'Todo el contenido para consultar libremente'],
     ['translate', 'languages', 'Traductor', 'Escribe en español y descubre cómo se dice'],
     ['practice', 'target', 'Práctica libre', 'Repasos, relacionar columnas y ejercicios por habilidad'],

@@ -63,6 +63,8 @@ const Speech = (() => {
   }
   const hasBritish = () => voices.some(isGB);
   const hasOfflineEnglish = () => voices.some((v) => v.localService && isEnglish(v));
+  // Voz en español (para escuchar la traducción en el modo audio)
+  const spanishVoice = () => voices.filter((v) => /^es([-_]|$)/i.test(v.lang) && usable(v)).sort((a, b) => (/natural/i.test(b.name) ? 1 : 0) - (/natural/i.test(a.name) ? 1 : 0))[0] || null;
 
   let warnedNoVoice = false;
   window.addEventListener('online', () => { warnedNoVoice = false; });
@@ -153,7 +155,7 @@ const Speech = (() => {
   function stopListening() { if (activeRec) { try { activeRec.stop(); } catch (e) { /* */ } } }
 
   return {
-    ready, say, playLines, stop, englishVoices, mainVoice, altVoice, accent, hasBritish, hasOfflineEnglish,
+    ready, say, playLines, stop, englishVoices, mainVoice, altVoice, accent, hasBritish, hasOfflineEnglish, spanishVoice,
     setItemAccent: (a) => { itemAccent = a || null; },
     listen, stopListening,
     get canSpeak() { return !!synth; },

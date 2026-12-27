@@ -79,7 +79,7 @@ const Session = (() => {
     const xp = Math.max(0, Math.round(r.xp || 0));
     s.xp += xp;
     $('#s-xp').textContent = s.xp;
-    if (r.graded) { s.graded++; if (r.correct) s.correct++; }
+    if (r.graded) { s.graded++; if (r.correct) s.correct++; trackMistake(item, !!r.correct); }
     if (r.learned) s.learned.push(r.learned);
     if (r.reps) s.reps += r.reps;
     if (r.requeue && !s.requeued.has(item.key)) {
@@ -119,6 +119,7 @@ const Session = (() => {
           <div class="sum-box"><div class="n">${mins}</div><div class="l">Minuto${mins === 1 ? '' : 's'}</div></div>
           <div class="sum-box"><div class="n">${sv.count}</div><div class="l">Día${sv.count === 1 ? '' : 's'} de racha</div></div>
         </div>
+        ${s.opts.summaryHtml ? s.opts.summaryHtml(s) : ''}
         ${s.learned.length ? `
           <div class="learned-wrap">
             <h3>${s.reps ? 'Frases que memorizaste' : 'Frases nuevas de hoy'}</h3>
@@ -129,6 +130,7 @@ const Session = (() => {
           </div>` : ''}
       </div>`;
     $$('[data-en]', root()).forEach((b) => { b.onclick = () => Speech.say(b.dataset.en); });
+    $$('[data-close-session]', root()).forEach((a) => { a.onclick = (e) => { e.preventDefault(); const to = a.getAttribute('href'); close(); location.hash = to; }; });
     foot({
       buttons: [
         ...(s.opts.again && (!s.opts.again.available || s.opts.again.available())

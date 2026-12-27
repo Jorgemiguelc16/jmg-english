@@ -112,6 +112,26 @@ function courseCard({ id, href, img, kicker, title, desc, meta, pct, next, cta }
     </article>`;
 }
 
+/* Tarjeta de Mi ruta: la etapa actual y el siguiente paso */
+function pathHomeCard() {
+  const current = currentStage();
+  const next = pathNext(current);
+  const p = current ? stageProgress(current) : null;
+  const fresh = !pathState().placement && !PATH_STAGES.some((st) => stageProgress(st).pct > 0);
+  return `<section class="card path-home">
+    <div class="phm-text">
+      <span class="tc-kicker">${icon('route', 'sm')} Mi ruta · de cero a C1</span>
+      <h2>${current ? `Etapa ${current.n}: ${esc(current.name)}` : '¡Completaste la ruta!'}</h2>
+      <p class="muted">${next ? `Siguiente paso: ${esc(next.label)}` : 'Tienes todos los certificados.'}</p>
+      ${p ? `<div class="ph-progress"><div class="bar"><div style="width:${pctText(p.pct)}"></div></div><span>${pctText(p.pct)} de la etapa</span></div>` : ''}
+    </div>
+    <div class="phm-btns">
+      ${next ? `<button class="btn primary lg" id="home-path" type="button">Continuar mi ruta ${icon('arrow', 'sm')}</button>` : ''}
+      ${fresh ? '<a class="btn secondary" href="#placement">¿Ya sabes algo? Prueba de ubicación</a>' : '<a class="btn ghost" href="#path">Ver toda la ruta</a>'}
+    </div>
+  </section>`;
+}
+
 function renderHome() {
   const st = Store.state;
   const sv = Store.streakView();
@@ -138,6 +158,17 @@ function renderHome() {
       </div>
     </header>
 
+    ${pathHomeCard()}
+
+    <section class="card daily-card">
+      <div class="dc-text">
+        <span class="tc-kicker">${icon('zap', 'sm')} Mi sesión de hoy</span>
+        <h2>¿Cuánto tiempo tienes?</h2>
+        <p class="muted">Un solo botón arma tu práctica: oído, repasos, tus errores, algo nuevo de tus cursos y relacionar.</p>
+      </div>
+      <div class="dc-buttons">${[10, 20, 30].map((m) => `<button class="btn ${m === 20 ? 'primary' : 'secondary'} lg" data-daily="${m}" type="button"><b>${m}</b> min</button>`).join('')}</div>
+    </section>
+
     ${heroHtml()}
 
     ${due ? `<section class="card due-strip">
@@ -148,7 +179,7 @@ function renderHome() {
 
     <div class="section-title"><h2>Elige tu curso</h2><p>Dos caminos que se complementan. Cada uno guarda su propio avance.</p></div>
     <div class="course-cards">
-      ${courseCard({ id: 'classic', href: '#classic', img: 'assets/img/tomar-apuntes.jpg', kicker: 'Curso clásico', title: 'Teoría y práctica, como un libro', desc: 'La gramática explicada paso a paso, con ejemplos y ejercicios para fijarla.', meta: `A1 a B2 · ${CLASSIC.reduce((s, l) => s + l.units.length, 0)} unidades · ${examples} ejemplos`, pct: classicOverall(), next: classicNextText(), cta: 'Entrar al curso clásico' })}
+      ${courseCard({ id: 'classic', href: '#classic', img: 'assets/img/tomar-apuntes.jpg', kicker: 'Curso clásico', title: 'Teoría y práctica, como un libro', desc: 'La gramática explicada paso a paso, con ejemplos y ejercicios para fijarla.', meta: `${CLASSIC[0].name} a ${CLASSIC[CLASSIC.length - 1].name} · ${CLASSIC.reduce((s, l) => s + l.units.length, 0)} unidades · ${examples} ejemplos`, pct: classicOverall(), next: classicNextText(), cta: 'Entrar al curso clásico' })}
       ${courseCard({ id: 'practical', href: '#practical', img: 'assets/img/conversar-cafe.jpg', kicker: 'Curso práctico', title: 'Tu método: frases y conversaciones', desc: 'Frases del día a día y conversaciones reales para repetir hasta que salgan solas.', meta: `${COURSE.reduce((s, l) => s + l.units.length, 0)} unidades · ${INTERMEDIATE.length + ADVANCED.length} frases · ${SCENES.length} conversaciones`, pct: practicalOverall(), next: practicalNextText(), cta: 'Entrar al curso práctico' })}
     </div>
 
@@ -165,13 +196,20 @@ function renderHome() {
         <span class="muted small">${esc(nextReading.titleEs)} · léela mientras la escuchas</span>
         <span class="tc-link">Leer ahora ${icon('arrow', 'sm')}</span>
       </a>
-      <div class="card today-card tip">
+      ${mistakeList().length ? `<a class="card today-card" href="#mistakes">
+        <span class="tc-kicker">${icon('repeat', 'sm')} Mis errores</span>
+        <b class="tc-title">${plural(mistakeList().length, 'ejercicio para repasar', 'ejercicios para repasar')}</b>
+        <span class="muted small">Lo que fallaste vuelve hasta que lo domines.</span>
+        <span class="tc-link">Repasar mis errores ${icon('arrow', 'sm')}</span>
+      </a>` : `<div class="card today-card tip">
         <span class="tc-kicker">${icon('bulb', 'sm')} Consejo del día</span>
         <p class="tip-text">${esc(tip)}</p>
-      </div>
+      </div>`}
     </div>`;
 
   startHero();
+  if ($('#home-path')) $('#home-path').onclick = () => pathNext().run();
+  $$('[data-daily]').forEach((b) => { b.onclick = () => startDaily(Number(b.dataset.daily)); });
   if ($('#go-recall')) $('#go-recall').onclick = startRecallDue;
   $$('.course-card').forEach((c) => { c.onclick = (e) => { if (!e.target.closest('a')) location.hash = c.dataset.go; }; });
 }

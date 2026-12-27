@@ -19,9 +19,9 @@ CLASSIC.forEach((level) => {
 
 function classicState() {
   const st = Store.state;
-  if (!st.classic || typeof st.classic !== 'object') st.classic = { level: 'a1', units: {} };
+  if (!st.classic || typeof st.classic !== 'object') st.classic = { level: CLASSIC[0].id, units: {} };
   if (!st.classic.units) st.classic.units = {};
-  if (!CLASSIC_LEVEL_BY_ID[st.classic.level]) st.classic.level = 'a1';
+  if (!CLASSIC_LEVEL_BY_ID[st.classic.level]) st.classic.level = CLASSIC[0].id;
   return st.classic;
 }
 function classicRecord(unit) {
@@ -72,7 +72,9 @@ function markTheoryRead(unit) {
 
 function startClassicPractice(unit) {
   const exercises = unit.practice.map((raw, i) => classicExercise(raw, unit, i));
-  Session.start(classicItems(unit, exercises), `Práctica · ${unit.title}`, {
+  const vocabPairs = matchPairs(classicVocab(unit));
+  const queue = classicItems(unit, exercises).concat(vocabPairs.length >= 4 ? [matchItem(vocabPairs, { label: `Vocabulario · ${unit.vocab}` })] : []);
+  Session.start(queue, `Práctica · ${unit.title}`, {
     onFinish: (s) => {
       const score = s.graded ? s.correct / s.graded : 0;
       const rec = classicRecord(unit);

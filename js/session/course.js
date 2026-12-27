@@ -6,6 +6,7 @@ const LESSON_TYPES = {
   phrases: { label: 'Frases', icon: 'messages' },
   reading: { label: 'Lectura', icon: 'bookOpen' },
   scenes: { label: 'Conversación', icon: 'chat' },
+  match: { label: 'Relacionar', icon: 'grid' },
   review: { label: 'Repaso', icon: 'repeat' },
 };
 
@@ -17,6 +18,7 @@ function courseState() {
   const st = Store.state;
   if (!st.course || typeof st.course !== 'object') st.course = { level: 'int', reviews: {} };
   if (!st.course.reviews) st.course.reviews = {};
+  if (!st.course.matches) st.course.matches = {};
   if (!LEVEL_BY_ID[st.course.level]) st.course.level = 'int';
   return st.course;
 }
@@ -26,6 +28,7 @@ const isLearnedItem = (x) => !!Store.state.cards[x.id];
 function lessonItems(lesson) {
   if (lesson.type === 'vocab') return WORDS.filter((w) => lesson.cats.includes(w.cat));
   if (lesson.type === 'scenes') return lesson.ids.map((id) => SCENE_BY_ID[id]).filter(Boolean);
+  if (lesson.type === 'match') return lesson.unit.lessons.filter((l) => l.type === 'vocab' || l.type === 'phrases').flatMap(lessonItems);
   if (lesson.type !== 'phrases') return [];
   let items = COLLECTION_BY_ID[lesson.col].items;
   if (lesson.cats) items = items.filter((p) => lesson.cats.includes(p.cat));
@@ -49,6 +52,7 @@ function lessonTitle(lesson) {
   }
   if (lesson.type === 'reading') return READING_BY_ID[lesson.id].title;
   if (lesson.type === 'scenes') return lessonItems(lesson).map((d) => d.title).join(' · ');
+  if (lesson.type === 'match') return 'Relacionar lo aprendido';
   return 'Repaso de la unidad';
 }
 
@@ -67,6 +71,10 @@ function lessonProgress(lesson) {
   if (lesson.type === 'reading') {
     const reads = timesRead(READING_BY_ID[lesson.id]);
     return { done: reads ? 1 : 0, total: 1, complete: reads > 0, reads };
+  }
+  if (lesson.type === 'match') {
+    const done = !!courseState().matches[lesson.unit.id];
+    return { done: done ? 1 : 0, total: 1, complete: done };
   }
   if (lesson.type === 'review') {
     const done = !!courseState().reviews[lesson.unit.id];
@@ -117,6 +125,12 @@ function startLesson(lesson) {
   const mode = studyMode();
   if (lesson.type === 'reading') { location.hash = `#course/${lesson.unit.id}/${lesson.n}`; return; }
   if (lesson.type === 'review') { startUnitReview(lesson.unit); return; }
+  if (lesson.type === 'match') {
+    startMatch(lessonItems(lesson), `Relacionar · Unidad ${lesson.unit.n}`, {
+      onFinish: (s) => { if (s.correct) { courseState().matches[lesson.unit.id] = Store.today(); Store.save(); } },
+    });
+    return;
+  }
   const items = lessonItems(lesson);
   const pick = (skip = []) => items.find((x) => !isLearnedItem(x) && !skip.includes(x.id)) || null;
   const first = pick();

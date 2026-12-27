@@ -5,7 +5,7 @@
   - Sin internet se abre la copia guardada.
   Los archivos se leen de index.html, así que no hay una lista que mantener.
 */
-const CACHE = 'jmg-english-app-v2';
+const CACHE = 'jmg-english-app-v3';
 const NETWORK_WAIT_MS = 4000;   // si la red no responde en este tiempo y hay copia, se usa la copia
 
 self.addEventListener('install', (event) => {

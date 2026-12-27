@@ -215,16 +215,17 @@ function chooseRecall(item, ctx) {
 Ex.match = {
   render(item, ctx) {
     const pairs = item.pairs;
+    const heads = item.heads || ['Inglés', 'Español'];
     if (!item.leftOrder) { item.leftOrder = shuffle(pairs.map((_, i) => i)); item.rightOrder = shuffle(pairs.map((_, i) => i)); }
     const done = new Set();
     let mistakes = 0;
     let picked = null;   // { side, i }
     ctx.stage.innerHTML = `
-      ${exLabel('grid', 'Relaciona las columnas')}
-      <p class="prompt">Toca una palabra en inglés y luego su significado en español.</p>
+      ${exLabel('grid', item.label || 'Relaciona las columnas')}
+      <p class="prompt">${item.prompt || 'Toca una palabra en inglés y luego su significado en español.'}</p>
       <div class="match-board">
-        <div class="match-col" data-side="en"><div class="match-head">Inglés</div>${item.leftOrder.map((i) => `<button type="button" class="match-item en" data-i="${i}">${esc(pairs[i].en)}</button>`).join('')}</div>
-        <div class="match-col" data-side="es"><div class="match-head">Español</div>${item.rightOrder.map((i) => `<button type="button" class="match-item" data-i="${i}">${esc(pairs[i].es)}</button>`).join('')}</div>
+        <div class="match-col" data-side="en"><div class="match-head">${esc(heads[0])}</div>${item.leftOrder.map((i) => `<button type="button" class="match-item en" data-i="${i}">${esc(pairs[i].en)}</button>`).join('')}</div>
+        <div class="match-col" data-side="es"><div class="match-head">${esc(heads[1])}</div>${item.rightOrder.map((i) => `<button type="button" class="match-item${item.rightEn ? ' en' : ''}" data-i="${i}">${esc(pairs[i].es)}</button>`).join('')}</div>
       </div>`;
     const counter = () => `<span class="muted">${done.size} de ${pairs.length} unidas${mistakes ? ` · ${plural(mistakes, 'error', 'errores')}` : ''}</span>`;
     const foot = () => ctx.foot({ msg: counter(), buttons: [{ label: 'Saltar', kind: 'ghost', primary: false, onClick: () => ctx.done({ graded: true, correct: false, xp: 1 }) }] });
@@ -237,6 +238,7 @@ Ex.match = {
         const i = Number(b.dataset.i);
         if (done.has(i)) return;
         if (side === 'en') Speech.say(pairs[i].en);
+        else if (item.rightEn) Speech.say(pairs[i].es);
         if (!picked || picked.side === side) { clear(); picked = { side, i }; b.classList.add('sel'); return; }
         const other = picked;
         clear();
@@ -271,10 +273,22 @@ function matchPairs(items, n = 10) {
   const chosen = uniqueBy(shuffle(usable), (p) => esOf(p).toLowerCase()).slice(0, n);
   return chosen.map((p) => ({ id: p.id, en: enOf(p), es: esOf(p) }));
 }
-function startMatch(items, title = 'Relacionar columnas') {
+const matchItem = (pairs, extra = {}) => ({ type: 'match', pairs, key: 'match:' + pairs.map((x) => x.id || x.en).join(','), ...extra });
+
+/* opts.onFinish(s) se llama al terminar la ronda (para marcar una lección como hecha) */
+function startMatch(items, title = 'Relacionar columnas', opts = {}) {
   const pairs = matchPairs(items);
   if (pairs.length < 4) { toast('Hacen falta al menos 4 palabras o frases para relacionar.'); return; }
-  Session.start([{ type: 'match', pairs, key: 'match:' + pairs.map((x) => x.id).join(',') }], title, {
-    again: { label: 'Otra ronda', run: () => startMatch(items, title) },
+  Session.start([matchItem(pairs)], title, {
+    onFinish: opts.onFinish,
+    again: { label: 'Otra ronda', run: () => startMatch(items, title, opts) },
+  });
+}
+
+/* Ronda de un tipo de pares (pregunta y respuesta, verbo y pasado, contrarios...) */
+function startMatchSet(set) {
+  const pairs = shuffle(set.pairs).slice(0, 10).map(([en, es], i) => ({ id: `${set.id}-${i}`, en, es }));
+  Session.start([matchItem(pairs, { heads: set.heads, rightEn: set.rightEn, label: set.title, prompt: set.desc })], `Relacionar · ${set.title}`, {
+    again: { label: 'Otra ronda', run: () => startMatchSet(set) },
   });
 }

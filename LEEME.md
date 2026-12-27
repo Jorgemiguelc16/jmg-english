@@ -29,15 +29,32 @@ La app te avisa arriba cuando estás sin internet.
 Se guarda en el navegador donde estudias. La versión de GitHub y la local tienen progresos **separados**.
 Para pasar tu progreso de uno a otro (o a tu celular): **Ajustes → Datos → Descargar** y luego **Cargar** en el otro.
 
+## Mi ruta: de cero a C1
+
+**Mi ruta** (en el menú y en Inicio) une los dos cursos en un solo camino de 6 etapas: **Desde cero, A1, A2, B1, B2 y C1**. Cada etapa tiene:
+
+- **Gramática**: el nivel del curso clásico que le corresponde.
+- **Práctica**: unidades del curso práctico (frases, conversaciones, lecturas y relacionar).
+- **Escritura guiada**: 3 textos para escribir, con frases útiles, una revisión automática de lo que pide la tarea, dictado con la voz y un texto modelo con audio (18 en total).
+- **Examen final**: 20 preguntas de gramática y 4 de oído. Con 70 % o más ganas el **certificado** de la etapa, que puedes imprimir o guardar en PDF.
+
+El botón **Continuar mi ruta** te lleva siempre al paso que toca, alternando gramática y práctica. Si ya sabes algo de inglés, haz la **prueba de ubicación**: te pregunta nivel por nivel y te recomienda en qué etapa empezar.
+
+## Mi sesión de hoy, Oído y Mis errores
+
+- **Mi sesión de hoy** (en Inicio): eliges 10, 20 o 30 minutos y la app arma tu práctica: calentamiento de oído, repasos pendientes, tus errores, algo nuevo de tus cursos y relacionar.
+- **Oído** (en el menú): palabras que suenan parecido (ship / sheep), inglés hablado real (gonna, wanna, gotta...), comprensión a velocidad normal, dictado y el **modo audio manos libres**: escucha lecturas, conversaciones, vocabulario o frases como un podcast, con repetición, pausa para repetir en voz alta y la traducción en español si tu navegador tiene voz en español.
+- **Mis errores**: cada ejercicio que fallas se guarda y vuelve en tus sesiones hasta que lo respondas bien 2 veces seguidas.
+
 ## Cómo usarla: dos cursos
 
 **Inicio** muestra tu meta del día, el carrusel de fotos, los dos cursos y lo de hoy (palabras, lectura y consejo). Cada curso se abre en **su propia página** desde el menú (**Clásico** y **Práctico**) o desde su tarjeta en Inicio, con su avance y su botón para continuar.
 
-El menú de la izquierda es una barra delgada de íconos. La barra de arriba muestra tu racha, tu meta de hoy y el modo de estudio (Hablar · Escribir · Elegir). En el celular, el menú de abajo tiene Inicio, Clásico, Práctico, Recursos y Ajustes.
+El menú de la izquierda es una barra delgada de íconos. La barra de arriba muestra tu racha, tu meta de hoy y el modo de estudio (Hablar · Escribir · Elegir). En el celular, el menú de abajo tiene Inicio, Mi ruta, Clásico, Práctico, Recursos y Ajustes.
 
 Los cursos son:
 
-- **Curso clásico** (teoría y práctica, como un libro): niveles **A1, A2, B1 y B2**, con 24 unidades de gramática. Cada unidad tiene **Teoría** (explicación en español, tablas, más de 300 ejemplos con audio y errores comunes), **Práctica** (10 ejercicios: elegir, completar, ordenar, traducir y corregir el error; se aprueba con 70 %) y **Vocabulario**. Si ya dominas una unidad, haz la **Prueba rápida**: con 4 de 5 correctas queda aprobada.
+- **Curso clásico** (teoría y práctica, como un libro): niveles **Inicial (desde cero), A1, A2, B1, B2 y C1**, con 62 unidades de gramática. El nivel Inicial enseña a saludar, el alfabeto, los números, los sonidos del inglés, los colores y las frases para sobrevivir. Cada unidad tiene **Teoría** (explicación en español, tablas, más de 300 ejemplos con audio y errores comunes), **Práctica** (10 ejercicios: elegir, completar, ordenar, traducir y corregir el error, más relacionar el vocabulario al final; se aprueba con 70 %) y **Vocabulario**. Si ya dominas una unidad, haz la **Prueba rápida**: con 4 de 5 correctas queda aprobada.
 - **Curso práctico** (tu método): frases, conversaciones y repetición, como se explica abajo.
 
 En modo **Hablar**, los ejercicios escritos del curso clásico también se pueden responder con la voz (botón **Decirlo**).
@@ -50,7 +67,10 @@ En modo **Hablar**, los ejercicios escritos del curso clásico también se puede
 
 **Toca cualquier palabra en inglés** (en lecciones, frases, conversaciones, teoría y ejercicios) y aparece su significado y su pronunciación, con botones para **Guardar para aprender** (va a Vocabulario → **Mis palabras**) o **Aprender ahora**.
 
-**Relacionar columnas**: 10 palabras o frases en inglés y sus significados mezclados; tocas una de cada lado para unirlas. Está en cada lección de frases o vocabulario, en cada tema de Vocabulario, en Mis palabras, en las unidades del curso clásico y en Práctica libre.
+**Relacionar**: une cada elemento con su pareja tocando una columna y luego la otra (10 pares por ronda). Está:
+- **Dentro de cada unidad**: el curso práctico tiene la lección **Relacionar lo aprendido** antes del repaso, y la práctica del curso clásico termina relacionando el vocabulario.
+- En la sección **Relacionar** del menú, con 8 tipos: palabra y significado (por tema), frase y traducción (por colección o situación), pregunta y respuesta, verbo y su pasado, verbo y su participio, contrarios, sinónimos, frase y situación, falsos amigos y phrasal verbs.
+- En cada lección, en Vocabulario, en Mis palabras y en Práctica libre.
 
 ### Curso práctico
 
@@ -106,12 +126,14 @@ Lo más fácil es usar **Traducir** o **Agregar** dentro de la app. Si prefieres
 |---|---|
 | `index.html` | Página principal. Carga los archivos en orden |
 | `css/` | Diseño, un archivo por parte de la app. `responsive.css` va siempre al final |
-| `js/data/classic/` | **Curso clásico**: teoría y ejercicios de A1, A2, B1 y B2 (un archivo por nivel) y ejemplos extra (`examples.js`) |
+| `js/data/classic/` | **Curso clásico**: teoría y ejercicios: Desde cero (`starter.js`), A1, A2, B1, B2, C1 (un archivo por nivel), unidades extra (`more.js`, `more2.js`) y ejemplos extra (`examples.js`) |
+| `js/data/writing.js` | Tareas de escritura guiada (3 por etapa de Mi ruta) |
+| `js/data/matching.js` | Tipos de relacionar (pregunta y respuesta, verbo y pasado, contrarios...) |
 | `js/data/` | **Contenido**: temas, diálogos, consejos, películas, palabras, vocabulario por temas, preguntas/respuestas/emergencias (`phrasebook.js`), plan del curso (`course.js`), lecturas, británico, glosario y conversaciones |
 | `js/core/` | Base: utilidades, íconos, progreso (`store.js`), comparar respuestas (`text.js`), voz y micrófono (`speech.js`) y traductor con y sin internet (`translator.js`) |
 | `js/exercises/` | Ejercicios: práctica (`practice.js`), memorizar (`memorize.js`) y conversaciones (`scene.js`) |
-| `js/session/` | Sesiones: planes por tiempo (`plans.js`), pantalla de ejercicios (`session.js`), inicio de cada tipo (`starters.js`) y lógica del curso (`course.js`) |
-| `js/screens/` | Una pantalla por archivo: Mi curso y carrusel (`home.js`), curso clásico (`classic.js`), unidades y lecciones (`course.js`), lectura, vocabulario, biblioteca, traducir, agregar, práctica, ajustes y bienvenida |
+| `js/session/` | Sesiones: planes por tiempo (`plans.js`), pantalla de ejercicios (`session.js`), inicio de cada tipo (`starters.js`) lógica del curso (`course.js`), Mi sesión de hoy y Mis errores (`daily.js`) y Mi ruta, exámenes y prueba de ubicación (`path.js`) |
+| `js/screens/` | Una pantalla por archivo: Mi curso y carrusel (`home.js`), Mi ruta, prueba de ubicación, escritura y certificados (`path.js`), curso clásico (`classic.js`), unidades y lecciones (`course.js`), lectura, vocabulario, biblioteca, traducir, agregar, práctica, ajustes y bienvenida |
 | `js/main.js` | Arranque, rutas y aviso de sin internet |
 | `sw.js` | Guarda una copia de la app para abrirla sin internet |
 | `server.js` + `.bat` | Solo para usarla en local |

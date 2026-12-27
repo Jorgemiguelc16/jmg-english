@@ -9,17 +9,20 @@ const learnedIn = (col) => col.items.filter((p) => Store.state.cards[p.id]).leng
 */
 const NAV = [
   { id: 'home', icon: 'home', label: 'Inicio', title: 'Inicio', m: true },
+  { id: 'path', icon: 'route', label: 'Mi ruta', title: 'Mi ruta: de cero a C1', m: true },
   { id: 'classic', icon: 'graduation', label: 'Clásico', title: 'Curso clásico: teoría y práctica', m: true },
   { id: 'practical', icon: 'chat', label: 'Práctico', title: 'Curso práctico: frases y conversaciones', m: true },
   { id: 'reading', icon: 'bookOpen', label: 'Lectura', title: 'Lectura', sep: true },
+  { id: 'listen', icon: 'headphones', label: 'Oído', title: 'Oído: entrenamiento para entender cuando te hablan' },
   { id: 'vocab', icon: 'layers', label: 'Palabras', title: 'Vocabulario' },
+  { id: 'match', icon: 'link', label: 'Relacionar', title: 'Relacionar: une palabras, frases y significados' },
   { id: 'library', icon: 'book', label: 'Frases', title: 'Frases y diálogos' },
   { id: 'translate', icon: 'languages', label: 'Traducir', title: 'Traductor' },
   { id: 'practice', icon: 'target', label: 'Práctica', title: 'Práctica libre' },
   { id: 'resources', icon: 'grid', label: 'Recursos', title: 'Recursos', m: true, mobileOnly: true },
   { id: 'settings', icon: 'sliders', label: 'Ajustes', title: 'Ajustes', m: true, bottom: true },
 ];
-const RESOURCE_ROUTES = ['reading', 'vocab', 'library', 'translate', 'practice', 'add', 'resources'];
+const RESOURCE_ROUTES = ['reading', 'listen', 'mistakes', 'vocab', 'match', 'library', 'translate', 'practice', 'add', 'resources'];
 const DAILY_GOAL = 5;   // ejercicios para cumplir la meta del día
 
 /* Interruptor general Hablar / Escribir */
@@ -83,7 +86,7 @@ function goalRing(pct, size = 30) {
 }
 
 function renderSidebar(route) {
-  const active = route === 'course' ? 'practical' : route;
+  const active = route === 'course' ? 'practical' : ['placement', 'write', 'certificate'].includes(route) ? 'path' : route;
   const item = (n) => {
     const on = n.id === active || (n.mobileOnly && RESOURCE_ROUTES.includes(active));
     return `${n.sep ? '<span class="nav-sep"></span>' : ''}<a class="nav-item${on ? ' active' : ''}${n.m ? ' m' : ''}${n.mobileOnly ? ' mobile-only' : ''}${n.bottom ? ' bottom' : ''}" href="#${n.id}" title="${n.title}" aria-label="${n.title}">${icon(n.icon)}<span>${n.label}</span></a>`;
